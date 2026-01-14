@@ -1,0 +1,2849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Article & Product Page Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            font-size: 1.1rem;
+        }
+
+        /* Mode Toggle */
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            padding: 10px 25px;
+            font-size: 0.9rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            background: transparent;
+            color: #a0a0a0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .mode-btn:hover:not(.active) {
+            border-color: #e94560;
+            color: #e94560;
+        }
+
+        /* Website Type Selection */
+        .type-selection {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .type-selection.active {
+            display: block;
+        }
+
+        .type-selection h3 {
+            margin-bottom: 15px;
+            color: #e94560;
+        }
+
+        .type-checkboxes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .type-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .type-checkbox:hover {
+            border-color: rgba(233, 69, 96, 0.5);
+        }
+
+        .type-checkbox.selected {
+            border-color: #e94560;
+            background: rgba(233, 69, 96, 0.1);
+        }
+
+        .type-checkbox input {
+            display: none;
+        }
+
+        .type-checkbox .checkmark {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .type-checkbox.selected .checkmark {
+            background: #e94560;
+            border-color: #e94560;
+        }
+
+        .type-checkbox .checkmark::after {
+            content: '✓';
+            color: #fff;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .type-checkbox.selected .checkmark::after {
+            opacity: 1;
+        }
+
+        .type-label {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .type-label .name {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .type-label .confidence {
+            font-size: 0.8rem;
+            color: #a0a0a0;
+        }
+
+        .confirm-types-btn {
+            padding: 12px 30px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #3b82f6, #06b6d4);
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .confirm-types-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Crawl Progress */
+        .crawl-progress {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .crawl-progress.active {
+            display: block;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            border-radius: 4px;
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        .progress-text {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+        }
+
+        /* Audit Results */
+        .audit-results {
+            display: none;
+        }
+
+        .audit-results.active {
+            display: block;
+        }
+
+        .audit-score-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .audit-score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .audit-score-circle::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            padding: 5px;
+            background: linear-gradient(135deg, var(--score-color), transparent);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+
+        .audit-types-badges {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .type-badge {
+            padding: 6px 15px;
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid #3b82f6;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #3b82f6;
+        }
+
+        /* Audit Sections */
+        .audit-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .audit-section h3 {
+            color: #e94560;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .audit-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid transparent;
+        }
+
+        .audit-item.found {
+            border-left-color: #4ade80;
+        }
+
+        .audit-item.missing {
+            border-left-color: var(--severity-color, #f87171);
+        }
+
+        .audit-item-name {
+            font-weight: 500;
+        }
+
+        .audit-item-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-found {
+            color: #4ade80;
+        }
+
+        .status-missing {
+            color: var(--severity-color, #f87171);
+            font-weight: 600;
+        }
+
+        .severity-badge {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .severity-critical {
+            background: rgba(220, 38, 38, 0.2);
+            color: #dc2626;
+        }
+
+        .severity-urgent {
+            background: rgba(234, 88, 12, 0.2);
+            color: #ea580c;
+        }
+
+        .severity-moderate {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .severity-low {
+            background: rgba(234, 179, 8, 0.2);
+            color: #eab308;
+        }
+
+        /* Recommendations */
+        .recommendations-list {
+            list-style: none;
+        }
+
+        .recommendation-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .recommendation-item .severity-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .input-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .url-input-wrapper {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .url-input {
+            flex: 1;
+            min-width: 300px;
+            padding: 15px 20px;
+            font-size: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            transition: border-color 0.3s;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+
+        .url-input::placeholder {
+            color: #666;
+        }
+
+        .analyze-btn {
+            padding: 15px 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #e94560;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #a0a0a0;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #e94560;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .screenshot-container {
+            grid-column: 1 / -1;
+        }
+
+        .screenshot-img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #000;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            padding: 5px;
+            background: linear-gradient(135deg, var(--score-color), transparent);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+
+        .score-label {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #a0a0a0;
+        }
+
+        .metric-list {
+            list-style: none;
+        }
+
+        .metric-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .metric-item:last-child {
+            border-bottom: none;
+        }
+
+        .metric-name {
+            color: #a0a0a0;
+        }
+
+        .metric-value {
+            font-weight: 600;
+        }
+
+        .metric-value.good {
+            color: #4ade80;
+        }
+
+        .metric-value.warning {
+            color: #fbbf24;
+        }
+
+        .metric-value.bad {
+            color: #f87171;
+        }
+
+        .check-icon {
+            color: #4ade80;
+        }
+
+        .cross-icon {
+            color: #f87171;
+        }
+
+        .warning-icon {
+            color: #fbbf24;
+        }
+
+        /* Expandable metric dropdowns */
+        .metric-expandable {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .metric-expandable:hover {
+            opacity: 0.8;
+        }
+
+        .metric-expandable::after {
+            content: '▼';
+            font-size: 8px;
+            opacity: 0.6;
+            transition: transform 0.2s;
+        }
+
+        .metric-expandable.expanded::after {
+            transform: rotate(180deg);
+        }
+
+        .metric-dropdown {
+            display: none;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-top: 6px;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .metric-dropdown.show {
+            display: block;
+        }
+
+        .metric-dropdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .metric-dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .metric-dropdown-label {
+            color: #a0a0a0;
+        }
+
+        .metric-dropdown-value {
+            font-weight: 500;
+        }
+
+        .metric-dropdown-value.detected {
+            color: #4ade80;
+        }
+
+        .metric-dropdown-value.not-detected {
+            color: #f87171;
+        }
+
+        .schema-tag {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            margin: 2px;
+        }
+
+        .ai-analysis {
+            grid-column: 1 / -1;
+        }
+
+        .ai-analysis-text {
+            line-height: 1.8;
+            color: #d0d0d0;
+        }
+
+        .ai-analysis-text p {
+            margin-bottom: 15px;
+        }
+
+        .ai-analysis-text strong {
+            color: #e94560;
+        }
+
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .breakdown-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .breakdown-score {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .breakdown-label {
+            font-size: 0.85rem;
+            color: #a0a0a0;
+            margin-top: 5px;
+        }
+
+        .error-message {
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            color: #f87171;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Website Analyzer</h1>
+            <p class="subtitle">Evaluate articles, product pages, and full website audits</p>
+        </header>
+
+        <!-- Mode Toggle -->
+        <div class="mode-toggle">
+            <button class="mode-btn active" id="articleModeBtn" onclick="setMode('article')">Article/Product Analysis</button>
+            <button class="mode-btn" id="auditModeBtn" onclick="setMode('audit')">Website Audit</button>
+            <a href="batch.html" class="mode-btn" style="text-decoration: none;">Batch Auditor</a>
+        </div>
+
+        <div class="input-section">
+            <div class="url-input-wrapper">
+                <input type="url" class="url-input" id="urlInput" placeholder="Enter URL (e.g., https://example.com)" />
+                <button class="analyze-btn" id="analyzeBtn" onclick="handleAnalyze()">Analyze</button>
+            </div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <!-- Website Type Selection (for audit mode) -->
+        <div class="type-selection" id="typeSelection">
+            <h3>Detected Website Types</h3>
+            <p style="color: #a0a0a0; margin-bottom: 15px;">Select the types that apply to this website:</p>
+            <div class="type-checkboxes" id="typeCheckboxes">
+                <!-- Dynamically populated -->
+            </div>
+            <button class="confirm-types-btn" onclick="confirmTypesAndAudit()">Confirm & Run Audit</button>
+        </div>
+
+        <!-- Crawl Progress (for audit mode) -->
+        <div class="crawl-progress" id="crawlProgress">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p class="progress-text" id="progressText">Analyzing homepage...</p>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p class="loading-text" id="loadingText">Fetching content...</p>
+        </div>
+
+        <!-- Website Audit Results -->
+        <div class="audit-results" id="auditResults">
+            <!-- Audit Score -->
+            <div class="audit-score-card">
+                <div class="audit-types-badges" id="auditTypeBadges">
+                    <!-- Dynamically populated -->
+                </div>
+                <div class="audit-score-circle" id="auditScoreCircle" style="--score-color: #4ade80;">
+                    <span id="auditScoreValue">--</span>
+                </div>
+                <p class="score-label">Website Audit Score</p>
+            </div>
+
+            <!-- Required Pages -->
+            <div class="audit-section">
+                <h3>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                    </svg>
+                    Required Pages
+                </h3>
+                <div id="requiredPagesList">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Homepage Factors -->
+            <div class="audit-section">
+                <h3>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                    </svg>
+                    Homepage Factors
+                </h3>
+                <div id="homepageFactorsList">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Contact Page Factors -->
+            <div class="audit-section" id="contactFactorsSection" style="display: none;">
+                <h3>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                    </svg>
+                    Contact Page Factors
+                </h3>
+                <div id="contactFactorsList">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Product Page Factors (for e-commerce) -->
+            <div class="audit-section" id="productPagesSection" style="display: none;">
+                <h3>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                    </svg>
+                    Product Page Analysis
+                    <span id="productPagesCount" style="font-size: 0.8rem; color: #a0a0a0; font-weight: normal; margin-left: 10px;"></span>
+                </h3>
+                <div id="productPagesList">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Article Page Factors (for blog/content) -->
+            <div class="audit-section" id="articlePagesSection" style="display: none;">
+                <h3>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                    </svg>
+                    Article Page Analysis
+                    <span id="articlePagesCount" style="font-size: 0.8rem; color: #a0a0a0; font-weight: normal; margin-left: 10px;"></span>
+                </h3>
+                <div id="articlePagesList">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="audit-section">
+                <h3>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/>
+                    </svg>
+                    Recommendations
+                </h3>
+                <ul class="recommendations-list" id="recommendationsList">
+                    <!-- Dynamically populated -->
+                </ul>
+            </div>
+        </div>
+
+        <div class="results-section" id="results">
+            <div class="results-grid">
+                <!-- Overall Score -->
+                <div class="result-card">
+                    <h3>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                        </svg>
+                        Overall Helpfulness Score
+                    </h3>
+                    <div class="score-circle" id="overallScore" style="--score-color: #4ade80;">
+                        <span id="scoreValue">--</span>
+                    </div>
+                    <p class="score-label" id="scoreLabel">Analyzing...</p>
+                </div>
+
+                <!-- Trust Score -->
+                <div class="result-card" style="border-color: rgba(59, 130, 246, 0.3);">
+                    <h3 style="color: #3b82f6;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 1L3 5V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V5L12 1ZM12 11.99H19C18.47 16.11 15.72 19.78 12 20.93V12H5V6.3L12 3.19V11.99Z"/>
+                        </svg>
+                        Trust Score
+                    </h3>
+                    <div class="score-circle" id="trustScoreCircle" style="--score-color: #3b82f6;">
+                        <span id="trustScoreValue">--</span>
+                    </div>
+                    <p class="score-label" id="trustScoreLabel">Analyzing...</p>
+                </div>
+
+                <!-- Page Type Indicator -->
+                <div class="result-card" id="pageTypeCard" style="border-color: rgba(16, 185, 129, 0.3);">
+                    <h3 style="color: #10b981;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                        Page Type
+                    </h3>
+                    <div class="page-type-badge" id="pageTypeBadge">
+                        <span id="pageTypeValue" style="font-size: 1.5rem; font-weight: bold;">Article</span>
+                        <span id="pageTypeConfidence" style="font-size: 0.9rem; color: #a0a0a0;">Detected</span>
+                    </div>
+                </div>
+
+                <!-- Product Metrics (only shown for product pages) -->
+                <div class="result-card product-metrics-card" id="productMetricsCard" style="display: none; border-color: rgba(16, 185, 129, 0.3); grid-column: span 2;">
+                    <h3 style="color: #10b981;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                        </svg>
+                        Product Page Metrics
+                    </h3>
+                    <ul class="metric-list" id="productMetricsList">
+                        <li class="metric-item">
+                            <span class="metric-name">Price Displayed</span>
+                            <span class="metric-value" id="productPrice">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Shipping Info</span>
+                            <span class="metric-value" id="productShipping">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Delivery Estimate</span>
+                            <span class="metric-value" id="productDelivery">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Payment Methods</span>
+                            <span class="metric-value" id="productPayment">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Return Policy</span>
+                            <span class="metric-value" id="productReturns">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Warranty/Guarantee</span>
+                            <span class="metric-value" id="productWarranty">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Product Specs</span>
+                            <span class="metric-value" id="productSpecs">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Customer Reviews</span>
+                            <span class="metric-value" id="productReviews">--</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Content Metrics -->
+                <div class="result-card">
+                    <h3>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2ZM6 20V4H13V9H18V20H6Z"/>
+                        </svg>
+                        Content Metrics
+                    </h3>
+                    <ul class="metric-list" id="contentMetrics">
+                        <li class="metric-item">
+                            <span class="metric-name">Word Count</span>
+                            <span class="metric-value" id="wordCount">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Reading Time</span>
+                            <span class="metric-value" id="readingTime">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Paragraph Count</span>
+                            <span class="metric-value" id="paragraphCount">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Avg. Paragraph Length</span>
+                            <span class="metric-value" id="avgParagraphLength">--</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Structure Analysis -->
+                <div class="result-card">
+                    <h3>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M3 13H5V11H3V13ZM3 17H5V15H3V17ZM3 9H5V7H3V9ZM7 13H21V11H7V13ZM7 17H21V15H7V17ZM7 7V9H21V7H7Z"/>
+                        </svg>
+                        Structure Analysis
+                    </h3>
+                    <ul class="metric-list" id="structureMetrics">
+                        <li class="metric-item">
+                            <span class="metric-name">Has Headings (H2/H3)</span>
+                            <span class="metric-value" id="hasHeadings">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Heading Count</span>
+                            <span class="metric-value" id="headingCount">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Has Lists</span>
+                            <span class="metric-value" id="hasLists">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Has Tables</span>
+                            <span class="metric-value" id="hasTables">--</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Media & References -->
+                <div class="result-card">
+                    <h3>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M21 19V5C21 3.9 20.1 3 19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19ZM8.5 13.5L11 16.51L14.5 12L19 18H5L8.5 13.5Z"/>
+                        </svg>
+                        Media & References
+                    </h3>
+                    <ul class="metric-list" id="mediaMetrics">
+                        <li class="metric-item">
+                            <span class="metric-name">Image Count</span>
+                            <span class="metric-value" id="imageCount">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Has Videos</span>
+                            <span class="metric-value" id="hasVideos">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Video Count</span>
+                            <span class="metric-value" id="videoCount">--</span>
+                        </li>
+                        <li class="metric-item" id="videoSourcesRow" style="display: none;">
+                            <span class="metric-name">Video Sources</span>
+                            <span class="metric-value" id="videoSources">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Has Citations/References</span>
+                            <span class="metric-value" id="hasCitations">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Internal Links</span>
+                            <span class="metric-value" id="internalLinks">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">External Links</span>
+                            <span class="metric-value" id="externalLinks">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Has Author Info</span>
+                            <span class="metric-value" id="hasAuthor">--</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Trust Signals -->
+                <div class="result-card" style="border-color: rgba(59, 130, 246, 0.3);">
+                    <h3 style="color: #3b82f6;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 1L3 5V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V5L12 1ZM10 17L6 13L7.41 11.59L10 14.17L16.59 7.58L18 9L10 17Z"/>
+                        </svg>
+                        Trust Signals
+                    </h3>
+                    <ul class="metric-list" id="trustSignalsList">
+                        <li class="metric-item">
+                            <span class="metric-name">HTTPS Secure</span>
+                            <span class="metric-value" id="isHTTPS">--</span>
+                        </li>
+                        <li class="metric-item" style="flex-direction: column; align-items: stretch;">
+                            <div style="display: flex; justify-content: space-between; width: 100%;">
+                                <span class="metric-name">Schema Markup</span>
+                                <span class="metric-value metric-expandable" id="schemaCount" onclick="toggleDropdown('schemaDropdown', this)">--</span>
+                            </div>
+                            <div class="metric-dropdown" id="schemaDropdown"></div>
+                        </li>
+                        <li class="metric-item" style="flex-direction: column; align-items: stretch;">
+                            <div style="display: flex; justify-content: space-between; width: 100%;">
+                                <span class="metric-name">Author Details</span>
+                                <span class="metric-value metric-expandable" id="authorDetails" onclick="toggleDropdown('authorDropdown', this)">--</span>
+                            </div>
+                            <div class="metric-dropdown" id="authorDropdown"></div>
+                        </li>
+                        <li class="metric-item" style="flex-direction: column; align-items: stretch;">
+                            <div style="display: flex; justify-content: space-between; width: 100%;">
+                                <span class="metric-name">Contact Info</span>
+                                <span class="metric-value metric-expandable" id="contactInfo" onclick="toggleDropdown('contactDropdown', this)">--</span>
+                            </div>
+                            <div class="metric-dropdown" id="contactDropdown"></div>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Authoritative Links</span>
+                            <span class="metric-value" id="authoritativeLinks">--</span>
+                        </li>
+                        <li class="metric-item" style="flex-direction: column; align-items: stretch;">
+                            <div style="display: flex; justify-content: space-between; width: 100%;">
+                                <span class="metric-name">Social Proof</span>
+                                <span class="metric-value metric-expandable" id="socialProof" onclick="toggleDropdown('socialDropdown', this)">--</span>
+                            </div>
+                            <div class="metric-dropdown" id="socialDropdown"></div>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Ad Density</span>
+                            <span class="metric-value" id="adDensity">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">About Us Page</span>
+                            <span class="metric-value" id="hasAboutPage">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Terms & Conditions</span>
+                            <span class="metric-value" id="hasTermsPage">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Privacy Policy</span>
+                            <span class="metric-value" id="hasPrivacyPolicy">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Cookies Policy</span>
+                            <span class="metric-value" id="hasCookiesPolicy">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Contact Page</span>
+                            <span class="metric-value" id="hasContactPage">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Publish Date</span>
+                            <span class="metric-value" id="publishDate">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Last Updated</span>
+                            <span class="metric-value" id="lastUpdated">--</span>
+                        </li>
+                    </ul>
+
+                    <!-- Affiliate Information -->
+                    <div id="affiliateSection" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(59, 130, 246, 0.2); display: none;">
+                        <h4 style="color: #3b82f6; margin-bottom: 10px; font-size: 0.9rem; display: flex; align-items: center; gap: 6px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/>
+                            </svg>
+                            Affiliate Links
+                        </h4>
+                        <ul class="metric-list">
+                            <li class="metric-item">
+                                <span class="metric-name">Affiliate Links</span>
+                                <span class="metric-value" id="affiliateLinkCount">--</span>
+                            </li>
+                            <li class="metric-item">
+                                <span class="metric-name">Networks Detected</span>
+                                <span class="metric-value" id="affiliateNetworks">--</span>
+                            </li>
+                            <li class="metric-item">
+                                <span class="metric-name">Disclosure</span>
+                                <span class="metric-value" id="affiliateDisclosure">--</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- WHOIS Information -->
+                    <div id="whoisSection" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(59, 130, 246, 0.2);">
+                        <h4 style="color: #3b82f6; margin-bottom: 10px; font-size: 0.9rem; display: flex; align-items: center; gap: 6px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                            Domain Registration
+                        </h4>
+                        <ul class="metric-list">
+                            <li class="metric-item">
+                                <span class="metric-name">WHOIS Status</span>
+                                <span class="metric-value" id="whoisStatus">--</span>
+                            </li>
+                            <li class="metric-item">
+                                <span class="metric-name">Domain Age</span>
+                                <span class="metric-value" id="domainAge">--</span>
+                            </li>
+                            <li class="metric-item">
+                                <span class="metric-name">Registration Expires</span>
+                                <span class="metric-value" id="registrationExpiry">--</span>
+                            </li>
+                            <li class="metric-item">
+                                <span class="metric-name">Registrar</span>
+                                <span class="metric-value" id="registrar">--</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Content Quality -->
+                <div class="result-card" style="border-color: rgba(139, 92, 246, 0.3);">
+                    <h3 style="color: #8b5cf6;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM9 17H7V10H9V17ZM13 17H11V7H13V17ZM17 17H15V13H17V17Z"/>
+                        </svg>
+                        Content Quality
+                    </h3>
+                    <ul class="metric-list" id="contentQualityList">
+                        <li class="metric-item">
+                            <span class="metric-name">Reading Level</span>
+                            <span class="metric-value" id="readingLevel">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Flesch Score</span>
+                            <span class="metric-value" id="fleschScore">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Sentence Variety</span>
+                            <span class="metric-value" id="sentenceVariety">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Keyword Density</span>
+                            <span class="metric-value" id="keywordDensity">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Has TOC</span>
+                            <span class="metric-value" id="hasTOC">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Has FAQ</span>
+                            <span class="metric-value" id="hasFAQ">--</span>
+                        </li>
+                        <li class="metric-item">
+                            <span class="metric-name">Has Code Examples</span>
+                            <span class="metric-value" id="hasCodeBlocks">--</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Screenshot -->
+                <div class="result-card screenshot-container" id="screenshotContainer" style="display: none;">
+                    <h3>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9.4 16.6L4.8 12L9.4 7.4L8 6L2 12L8 18L9.4 16.6ZM14.6 16.6L19.2 12L14.6 7.4L16 6L22 12L16 18L14.6 16.6Z"/>
+                        </svg>
+                        Page Screenshot
+                    </h3>
+                    <img class="screenshot-img" id="screenshot" alt="Article screenshot" />
+                </div>
+
+                <!-- Applied Penalties -->
+                <div class="result-card penalties-card" id="penaltiesCard" style="display: none; border-color: rgba(248, 113, 113, 0.3);">
+                    <h3 style="color: #f87171;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                        Applied Penalties
+                    </h3>
+                    <div id="penaltiesContainer">
+                        <div class="penalties-section" id="helpfulnessPenalties" style="display: none;">
+                            <h4 style="color: #e94560; margin-bottom: 10px; font-size: 0.95rem;">Helpfulness Score Penalties</h4>
+                            <ul class="metric-list" id="helpfulnessPenaltiesList"></ul>
+                        </div>
+                        <div class="penalties-section" id="trustPenalties" style="display: none; margin-top: 15px;">
+                            <h4 style="color: #3b82f6; margin-bottom: 10px; font-size: 0.95rem;">Trust Score Penalties</h4>
+                            <ul class="metric-list" id="trustPenaltiesList"></ul>
+                        </div>
+                        <p id="noPenaltiesMsg" style="color: #4ade80; display: none;">No penalties applied - great content!</p>
+                    </div>
+                </div>
+
+                <!-- AI Analysis -->
+                <div class="result-card ai-analysis">
+                    <h3>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20ZM12.5 7H11V13L16.25 16.15L17 14.92L12.5 12.25V7Z"/>
+                        </svg>
+                        AI Helpfulness Analysis
+                    </h3>
+                    <div class="ai-analysis-text" id="aiAnalysis">
+                        <p>Analysis will appear here after processing...</p>
+                    </div>
+                    <div class="breakdown-grid" id="breakdownGrid">
+                        <div class="breakdown-item">
+                            <div class="breakdown-score" id="qualityScore">--</div>
+                            <div class="breakdown-label">Content Quality</div>
+                        </div>
+                        <div class="breakdown-item">
+                            <div class="breakdown-score" id="trustScore">--</div>
+                            <div class="breakdown-label">Trustworthiness</div>
+                        </div>
+                        <div class="breakdown-item">
+                            <div class="breakdown-score" id="depthScore">--</div>
+                            <div class="breakdown-label">Depth</div>
+                        </div>
+                        <div class="breakdown-item">
+                            <div class="breakdown-score" id="practicalScore">--</div>
+                            <div class="breakdown-label">Practicality</div>
+                        </div>
+                        <div class="breakdown-item">
+                            <div class="breakdown-score" id="originalityScore">--</div>
+                            <div class="breakdown-label">Originality</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Powered by DeepSeek AI | Article Helpfulness Analyzer</p>
+        </footer>
+    </div>
+
+    <script>
+        // Current mode: 'article' or 'audit'
+        let currentMode = 'article';
+        let detectedUrl = '';
+        let detectedTypes = {};
+        let allTypes = {};
+        let severityLevels = {};
+
+        // Severity colors mapping
+        const severityColors = {
+            critical: '#dc2626',
+            urgent: '#ea580c',
+            moderate: '#3b82f6',
+            low: '#eab308'
+        };
+
+        // Set analysis mode
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('articleModeBtn').classList.toggle('active', mode === 'article');
+            document.getElementById('auditModeBtn').classList.toggle('active', mode === 'audit');
+
+            // Hide all results
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('auditResults').classList.remove('active');
+            document.getElementById('typeSelection').classList.remove('active');
+            document.getElementById('crawlProgress').classList.remove('active');
+
+            // Update placeholder
+            const urlInput = document.getElementById('urlInput');
+            if (mode === 'audit') {
+                urlInput.placeholder = 'Enter website URL (e.g., https://example.com)';
+                document.getElementById('analyzeBtn').textContent = 'Start Audit';
+            } else {
+                urlInput.placeholder = 'Enter article URL (e.g., https://example.com/article)';
+                document.getElementById('analyzeBtn').textContent = 'Analyze';
+            }
+        }
+
+        // Handle analyze button click based on mode
+        function handleAnalyze() {
+            if (currentMode === 'audit') {
+                startWebsiteAudit();
+            } else {
+                analyzeArticle();
+            }
+        }
+
+        // Start website audit
+        async function startWebsiteAudit() {
+            const urlInput = document.getElementById('urlInput');
+            let url = urlInput.value.trim();
+
+            if (!url) {
+                showError('Please enter a valid URL');
+                return;
+            }
+
+            // Add protocol if missing
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+                urlInput.value = url;
+            }
+
+            hideError();
+            showLoading();
+            hideResults();
+            document.getElementById('auditResults').classList.remove('active');
+            document.getElementById('typeSelection').classList.remove('active');
+
+            try {
+                updateLoadingText('Detecting website type...');
+
+                const response = await fetch('api/audit.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'detect_types', url })
+                });
+
+                // Check if response is OK
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error(`Server error (${response.status}): ${text || 'No response'}`);
+                }
+
+                const text = await response.text();
+                if (!text) {
+                    throw new Error('Empty response from server. Check if PHP is running correctly.');
+                }
+
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    console.error('Invalid JSON response:', text.substring(0, 500));
+                    throw new Error('Invalid JSON response from server. Check PHP error logs.');
+                }
+
+                if (!data.success) {
+                    throw new Error(data.error || 'Failed to detect website type');
+                }
+
+                hideLoading();
+                detectedUrl = data.url;
+                detectedTypes = data.detectedTypes;
+                allTypes = data.allTypes;
+
+                // Show type selection UI
+                displayTypeSelection(detectedTypes, allTypes);
+
+            } catch (error) {
+                hideLoading();
+                showError(error.message);
+            }
+        }
+
+        // Display website type selection
+        function displayTypeSelection(detected, all) {
+            const container = document.getElementById('typeCheckboxes');
+            container.innerHTML = '';
+
+            // Create checkboxes for all types
+            Object.keys(all).forEach(typeKey => {
+                const typeInfo = all[typeKey];
+                const isDetected = detected[typeKey];
+                const confidence = isDetected ? Math.round(isDetected.confidence * 100) : 0;
+
+                const checkbox = document.createElement('label');
+                checkbox.className = 'type-checkbox' + (isDetected ? ' selected' : '');
+                checkbox.dataset.type = typeKey;
+                checkbox.onclick = function(e) {
+                    if (e.target.tagName !== 'INPUT') {
+                        this.classList.toggle('selected');
+                    }
+                };
+
+                checkbox.innerHTML = `
+                    <input type="checkbox" ${isDetected ? 'checked' : ''} />
+                    <span class="checkmark"></span>
+                    <span class="type-label">
+                        <span class="name">${typeInfo.label}</span>
+                        <span class="confidence">${isDetected ? confidence + '% confidence' : 'Not detected'}</span>
+                    </span>
+                `;
+
+                container.appendChild(checkbox);
+            });
+
+            document.getElementById('typeSelection').classList.add('active');
+        }
+
+        // Confirm types and run full audit
+        async function confirmTypesAndAudit() {
+            const selectedTypes = [];
+            document.querySelectorAll('.type-checkbox.selected').forEach(cb => {
+                selectedTypes.push(cb.dataset.type);
+            });
+
+            if (selectedTypes.length === 0) {
+                showError('Please select at least one website type');
+                return;
+            }
+
+            document.getElementById('typeSelection').classList.remove('active');
+            showCrawlProgress('Running website audit...');
+
+            try {
+                updateCrawlProgress(30, 'Analyzing homepage and discovering pages...');
+
+                const response = await fetch('api/audit.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'run_audit',
+                        url: detectedUrl,
+                        confirmedTypes: selectedTypes
+                    })
+                });
+
+                // Check if response is OK
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error(`Server error (${response.status}): ${text || 'No response'}`);
+                }
+
+                const text = await response.text();
+                if (!text) {
+                    throw new Error('Empty response from server. Check if PHP is running correctly.');
+                }
+
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    console.error('Invalid JSON response:', text.substring(0, 500));
+                    throw new Error('Invalid JSON response from server. Check PHP error logs.');
+                }
+
+                if (!data.success) {
+                    throw new Error(data.error || 'Failed to run audit');
+                }
+
+                // Debug logging for product discovery
+                console.log('Audit Response:', data);
+                if (data.audit && data.audit._debug) {
+                    console.log('Product Discovery Debug:', data.audit._debug);
+                }
+                if (data.audit && data.audit.productPageResults) {
+                    console.log('Product Page Results:', data.audit.productPageResults);
+                }
+
+                updateCrawlProgress(100, 'Audit complete!');
+                severityLevels = data.severityLevels;
+
+                setTimeout(() => {
+                    hideCrawlProgress();
+                    displayAuditResults(data.audit, data.summary);
+                }, 500);
+
+            } catch (error) {
+                hideCrawlProgress();
+                showError(error.message);
+            }
+        }
+
+        // Display audit results
+        function displayAuditResults(audit, summary) {
+            // Score
+            const score = audit.score.score;
+            document.getElementById('auditScoreValue').textContent = score;
+            const scoreCircle = document.getElementById('auditScoreCircle');
+            scoreCircle.style.setProperty('--score-color', getScoreColor(score));
+
+            // Type badges
+            const badgesContainer = document.getElementById('auditTypeBadges');
+            badgesContainer.innerHTML = '';
+            Object.keys(audit.websiteTypes).forEach(typeKey => {
+                const badge = document.createElement('span');
+                badge.className = 'type-badge';
+                badge.textContent = audit.websiteTypes[typeKey].label;
+                badgesContainer.appendChild(badge);
+            });
+
+            // Required pages
+            const requiredPagesList = document.getElementById('requiredPagesList');
+            requiredPagesList.innerHTML = '';
+
+            // Get all required pages for the detected types
+            const allRequiredPages = new Set();
+            Object.keys(audit.websiteTypes).forEach(typeKey => {
+                // We don't have the required pages config in the response, so infer from discovered
+                // and add common ones
+            });
+
+            // Show discovered pages
+            Object.keys(audit.discoveredPages).forEach(pageKey => {
+                const page = audit.discoveredPages[pageKey];
+                const item = document.createElement('div');
+                item.className = 'audit-item found';
+                item.innerHTML = `
+                    <span class="audit-item-name">${formatPageName(pageKey)}</span>
+                    <span class="audit-item-status">
+                        <span class="status-found">Found</span>
+                    </span>
+                `;
+                requiredPagesList.appendChild(item);
+            });
+
+            // Show missing pages from deductions
+            audit.score.deductions.filter(d => d.type === 'missing_page').forEach(deduction => {
+                const item = document.createElement('div');
+                item.className = 'audit-item missing';
+                item.style.setProperty('--severity-color', severityColors[deduction.severity]);
+                item.innerHTML = `
+                    <span class="audit-item-name">${formatPageName(deduction.item)}</span>
+                    <span class="audit-item-status">
+                        <span class="status-missing">Missing</span>
+                        <span class="severity-badge severity-${deduction.severity}">${deduction.severity}</span>
+                    </span>
+                `;
+                requiredPagesList.appendChild(item);
+            });
+
+            // Homepage factors
+            const homepageFactorsList = document.getElementById('homepageFactorsList');
+            homepageFactorsList.innerHTML = '';
+
+            Object.keys(audit.homepageFactors).forEach(typeKey => {
+                const typeData = audit.homepageFactors[typeKey];
+                const factors = typeData.factors;
+
+                // Add type header if multiple types
+                if (Object.keys(audit.homepageFactors).length > 1) {
+                    const header = document.createElement('h4');
+                    header.style.cssText = 'color: #a0a0a0; margin: 15px 0 10px; font-size: 0.9rem;';
+                    header.textContent = typeData.label;
+                    homepageFactorsList.appendChild(header);
+                }
+
+                Object.keys(factors).forEach(factorKey => {
+                    const factor = factors[factorKey];
+                    const item = document.createElement('div');
+                    item.className = 'audit-item ' + (factor.found ? 'found' : 'missing');
+
+                    if (!factor.found) {
+                        item.style.setProperty('--severity-color', severityColors[factor.severity]);
+                    }
+
+                    item.innerHTML = `
+                        <span class="audit-item-name">${factor.label}</span>
+                        <span class="audit-item-status">
+                            ${factor.found
+                                ? `<span class="status-found">${factor.value ? truncate(factor.value, 30) : 'Found'}</span>`
+                                : `<span class="status-missing">Missing</span>
+                                   <span class="severity-badge severity-${factor.severity}">${factor.severity}</span>`
+                            }
+                        </span>
+                    `;
+                    homepageFactorsList.appendChild(item);
+                });
+            });
+
+            // Contact page factors
+            const contactSection = document.getElementById('contactFactorsSection');
+            const contactFactorsList = document.getElementById('contactFactorsList');
+            contactFactorsList.innerHTML = '';
+
+            if (audit.contactPageFactors && audit.contactPageFactors.factors) {
+                contactSection.style.display = 'block';
+                Object.keys(audit.contactPageFactors.factors).forEach(factorKey => {
+                    const factor = audit.contactPageFactors.factors[factorKey];
+                    const item = document.createElement('div');
+                    item.className = 'audit-item ' + (factor.found ? 'found' : 'missing');
+
+                    if (!factor.found) {
+                        item.style.setProperty('--severity-color', severityColors[factor.severity]);
+                    }
+
+                    item.innerHTML = `
+                        <span class="audit-item-name">${factor.label}</span>
+                        <span class="audit-item-status">
+                            ${factor.found
+                                ? `<span class="status-found">Found</span>`
+                                : `<span class="status-missing">Missing</span>
+                                   <span class="severity-badge severity-${factor.severity}">${factor.severity}</span>`
+                            }
+                        </span>
+                    `;
+                    contactFactorsList.appendChild(item);
+                });
+            } else {
+                contactSection.style.display = 'none';
+            }
+
+            // Product page factors (for e-commerce)
+            const productSection = document.getElementById('productPagesSection');
+            const productPagesList = document.getElementById('productPagesList');
+            const productPagesCount = document.getElementById('productPagesCount');
+            productPagesList.innerHTML = '';
+
+            if (audit.productPageResults && audit.productPageResults.length > 0) {
+                productSection.style.display = 'block';
+                productPagesCount.textContent = `(${audit.productPageResults.length} products analyzed)`;
+
+                audit.productPageResults.forEach((product, index) => {
+                    // Product header
+                    const productHeader = document.createElement('div');
+                    productHeader.style.cssText = 'background: rgba(255,255,255,0.05); padding: 10px 15px; border-radius: 8px; margin-bottom: 10px;';
+
+                    const productTitle = document.createElement('h4');
+                    productTitle.style.cssText = 'color: #fff; margin: 0 0 10px; font-size: 0.95rem; display: flex; align-items: center; gap: 10px;';
+                    productTitle.innerHTML = `
+                        <span style="background: #4f46e5; color: white; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;">${index + 1}</span>
+                        ${truncate(product.title || 'Product Page', 50)}
+                    `;
+                    productHeader.appendChild(productTitle);
+
+                    // Display detailed product metrics if available
+                    if (product.productMetrics) {
+                        const metricsContainer = document.createElement('div');
+                        metricsContainer.style.cssText = 'margin-bottom: 10px;';
+
+                        const metrics = product.productMetrics;
+
+                        // Price Info
+                        if (metrics.priceInfo) {
+                            const priceItem = document.createElement('div');
+                            priceItem.className = 'audit-item ' + (metrics.priceInfo.hasPrice ? 'found' : 'missing');
+                            priceItem.style.padding = '8px 12px';
+                            let priceDisplay = 'Not Found';
+                            if (metrics.priceInfo.hasPrice) {
+                                priceDisplay = metrics.priceInfo.price || 'Found';
+                                if (metrics.priceInfo.hasSalePrice) priceDisplay += ' (On Sale)';
+                            }
+                            priceItem.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">Price Displayed</span>
+                                <span class="audit-item-status">
+                                    <span class="${metrics.priceInfo.hasPrice ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${priceDisplay}</span>
+                                </span>
+                            `;
+                            metricsContainer.appendChild(priceItem);
+                        }
+
+                        // Shipping Info
+                        if (metrics.shippingInfo) {
+                            const shipItem = document.createElement('div');
+                            const hasShipping = metrics.shippingInfo.hasFreeShipping || metrics.shippingInfo.hasShippingCost;
+                            shipItem.className = 'audit-item ' + (hasShipping ? 'found' : 'missing');
+                            shipItem.style.padding = '8px 12px';
+                            let shipDisplay = hasShipping ? (metrics.shippingInfo.hasFreeShipping ? 'Free Shipping' : 'Available') : 'Not Found';
+                            shipItem.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">Shipping Info</span>
+                                <span class="audit-item-status">
+                                    <span class="${hasShipping ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${shipDisplay}</span>
+                                </span>
+                            `;
+                            metricsContainer.appendChild(shipItem);
+
+                            // Delivery Estimate
+                            const deliveryItem = document.createElement('div');
+                            deliveryItem.className = 'audit-item ' + (metrics.shippingInfo.hasDeliveryEstimate ? 'found' : 'missing');
+                            deliveryItem.style.padding = '8px 12px';
+                            deliveryItem.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">Delivery Estimate</span>
+                                <span class="audit-item-status">
+                                    <span class="${metrics.shippingInfo.hasDeliveryEstimate ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${metrics.shippingInfo.hasDeliveryEstimate ? (metrics.shippingInfo.deliveryTimeText || 'Available') : 'Not Found'}</span>
+                                </span>
+                            `;
+                            metricsContainer.appendChild(deliveryItem);
+                        }
+
+                        // Payment Methods
+                        if (metrics.paymentMethods) {
+                            const payItem = document.createElement('div');
+                            payItem.className = 'audit-item ' + (metrics.paymentMethods.hasPaymentMethods ? 'found' : 'missing');
+                            payItem.style.padding = '8px 12px';
+                            let payDisplay = metrics.paymentMethods.hasPaymentMethods ? `${metrics.paymentMethods.methodsCount} methods` : 'Not Found';
+                            payItem.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">Payment Methods</span>
+                                <span class="audit-item-status">
+                                    <span class="${metrics.paymentMethods.hasPaymentMethods ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${payDisplay}</span>
+                                </span>
+                            `;
+                            metricsContainer.appendChild(payItem);
+                        }
+
+                        // Return Policy
+                        if (metrics.returnPolicy) {
+                            const returnItem = document.createElement('div');
+                            returnItem.className = 'audit-item ' + (metrics.returnPolicy.hasReturnPolicy ? 'found' : 'missing');
+                            returnItem.style.padding = '8px 12px';
+                            returnItem.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">Return Policy</span>
+                                <span class="audit-item-status">
+                                    <span class="${metrics.returnPolicy.hasReturnPolicy ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${metrics.returnPolicy.hasReturnPolicy ? 'Available' : 'Not Found'}</span>
+                                </span>
+                            `;
+                            metricsContainer.appendChild(returnItem);
+                        }
+
+                        // Warranty Info
+                        if (metrics.warrantyInfo) {
+                            const warrantyItem = document.createElement('div');
+                            warrantyItem.className = 'audit-item ' + (metrics.warrantyInfo.hasWarranty ? 'found' : 'missing');
+                            warrantyItem.style.padding = '8px 12px';
+                            warrantyItem.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">Warranty/Guarantee</span>
+                                <span class="audit-item-status">
+                                    <span class="${metrics.warrantyInfo.hasWarranty ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${metrics.warrantyInfo.hasWarranty ? (metrics.warrantyInfo.warrantyType || 'Available') : 'Not Found'}</span>
+                                </span>
+                            `;
+                            metricsContainer.appendChild(warrantyItem);
+                        }
+
+                        // Product Specs
+                        if (metrics.productSpecs) {
+                            const specsItem = document.createElement('div');
+                            specsItem.className = 'audit-item ' + (metrics.productSpecs.hasSpecs ? 'found' : 'missing');
+                            specsItem.style.padding = '8px 12px';
+                            let specsDisplay = metrics.productSpecs.hasSpecs ? `${metrics.productSpecs.specsCount || 0} specs` : 'Not Found';
+                            if (metrics.productSpecs.hasSpecs && metrics.productSpecs.specsType) specsDisplay += ` (${metrics.productSpecs.specsType})`;
+                            specsItem.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">Product Specs</span>
+                                <span class="audit-item-status">
+                                    <span class="${metrics.productSpecs.hasSpecs ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${specsDisplay}</span>
+                                </span>
+                            `;
+                            metricsContainer.appendChild(specsItem);
+                        }
+
+                        // Product Reviews
+                        if (metrics.productReviews) {
+                            const reviewsItem = document.createElement('div');
+                            reviewsItem.className = 'audit-item ' + (metrics.productReviews.hasReviews ? 'found' : 'missing');
+                            reviewsItem.style.padding = '8px 12px';
+                            let reviewsDisplay = metrics.productReviews.hasReviews ? 'Available' : 'Not Found';
+                            if (metrics.productReviews.hasReviews && metrics.productReviews.reviewCount) {
+                                reviewsDisplay = `${metrics.productReviews.reviewCount} reviews`;
+                            }
+                            reviewsItem.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">Customer Reviews</span>
+                                <span class="audit-item-status">
+                                    <span class="${metrics.productReviews.hasReviews ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${reviewsDisplay}</span>
+                                </span>
+                            `;
+                            metricsContainer.appendChild(reviewsItem);
+                        }
+
+                        productHeader.appendChild(metricsContainer);
+                    } else if (product.factors) {
+                        // Fallback to basic factors if no detailed metrics
+                        Object.keys(product.factors).forEach(factorKey => {
+                            const factor = product.factors[factorKey];
+                            const item = document.createElement('div');
+                            item.className = 'audit-item ' + (factor.found ? 'found' : 'missing');
+                            item.style.padding = '8px 12px';
+
+                            if (!factor.found) {
+                                item.style.setProperty('--severity-color', severityColors[factor.severity]);
+                            }
+
+                            item.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">${factor.label}</span>
+                                <span class="audit-item-status">
+                                    ${factor.found
+                                        ? `<span class="status-found" style="font-size: 0.8rem;">${factor.value ? truncate(factor.value, 20) : 'Found'}</span>`
+                                        : `<span class="status-missing" style="font-size: 0.8rem;">Missing</span>
+                                           <span class="severity-badge severity-${factor.severity}" style="font-size: 0.7rem;">${factor.severity}</span>`
+                                    }
+                                </span>
+                            `;
+                            productHeader.appendChild(item);
+                        });
+                    }
+
+                    productPagesList.appendChild(productHeader);
+                });
+            } else {
+                productSection.style.display = 'none';
+            }
+
+            // Article page factors (for blog/content)
+            const articleSection = document.getElementById('articlePagesSection');
+            const articlePagesList = document.getElementById('articlePagesList');
+            const articlePagesCount = document.getElementById('articlePagesCount');
+            articlePagesList.innerHTML = '';
+
+            if (audit.articlePageResults && audit.articlePageResults.length > 0) {
+                articleSection.style.display = 'block';
+                articlePagesCount.textContent = `(${audit.articlePageResults.length} articles analyzed)`;
+
+                audit.articlePageResults.forEach((article, index) => {
+                    // Article header
+                    const articleHeader = document.createElement('div');
+                    articleHeader.style.cssText = 'background: rgba(255,255,255,0.05); padding: 10px 15px; border-radius: 8px; margin-bottom: 10px;';
+
+                    const articleTitle = document.createElement('h4');
+                    articleTitle.style.cssText = 'color: #fff; margin: 0 0 10px; font-size: 0.95rem; display: flex; align-items: center; gap: 10px;';
+                    articleTitle.innerHTML = `
+                        <span style="background: #059669; color: white; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;">${index + 1}</span>
+                        ${truncate(article.title || 'Article Page', 50)}
+                    `;
+                    articleHeader.appendChild(articleTitle);
+
+                    // Display detailed article metrics if available
+                    if (article.articleMetrics) {
+                        const metricsContainer = document.createElement('div');
+                        metricsContainer.style.cssText = 'margin-bottom: 10px;';
+
+                        const metrics = article.articleMetrics;
+
+                        // Word Count
+                        const wordItem = document.createElement('div');
+                        wordItem.className = 'audit-item found';
+                        wordItem.style.padding = '8px 12px';
+                        wordItem.innerHTML = `
+                            <span class="audit-item-name" style="font-size: 0.85rem;">Word Count</span>
+                            <span class="audit-item-status">
+                                <span class="status-found" style="font-size: 0.8rem;">${metrics.wordCount || 0} words (${metrics.readingTime || 1} min read)</span>
+                            </span>
+                        `;
+                        metricsContainer.appendChild(wordItem);
+
+                        // Author Info
+                        if (metrics.authorDetails) {
+                            const authorItem = document.createElement('div');
+                            const hasAuthor = metrics.authorDetails.hasAuthor || metrics.authorDetails.found;
+                            authorItem.className = 'audit-item ' + (hasAuthor ? 'found' : 'missing');
+                            authorItem.style.padding = '8px 12px';
+                            let authorDisplay = hasAuthor ? (metrics.authorDetails.name || 'Found') : 'Not Found';
+                            authorItem.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">Author Information</span>
+                                <span class="audit-item-status">
+                                    <span class="${hasAuthor ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${authorDisplay}</span>
+                                </span>
+                            `;
+                            metricsContainer.appendChild(authorItem);
+                        }
+
+                        // Publish Date
+                        if (metrics.dateInfo) {
+                            const dateItem = document.createElement('div');
+                            dateItem.className = 'audit-item ' + (metrics.dateInfo.hasPublishDate ? 'found' : 'missing');
+                            dateItem.style.padding = '8px 12px';
+                            let dateDisplay = metrics.dateInfo.hasPublishDate ? (metrics.dateInfo.publishDate || 'Found') : 'Not Found';
+                            dateItem.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">Publish Date</span>
+                                <span class="audit-item-status">
+                                    <span class="${metrics.dateInfo.hasPublishDate ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${truncate(dateDisplay, 25)}</span>
+                                </span>
+                            `;
+                            metricsContainer.appendChild(dateItem);
+
+                            // Last Updated
+                            const updatedItem = document.createElement('div');
+                            updatedItem.className = 'audit-item ' + (metrics.dateInfo.hasLastUpdated ? 'found' : 'missing');
+                            updatedItem.style.padding = '8px 12px';
+                            updatedItem.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">Last Updated</span>
+                                <span class="audit-item-status">
+                                    <span class="${metrics.dateInfo.hasLastUpdated ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${metrics.dateInfo.hasLastUpdated ? (metrics.dateInfo.lastUpdated || 'Found') : 'Not Found'}</span>
+                                </span>
+                            `;
+                            metricsContainer.appendChild(updatedItem);
+                        }
+
+                        // Headings Structure
+                        const headingsItem = document.createElement('div');
+                        headingsItem.className = 'audit-item ' + (metrics.headingCount > 0 ? 'found' : 'missing');
+                        headingsItem.style.padding = '8px 12px';
+                        headingsItem.innerHTML = `
+                            <span class="audit-item-name" style="font-size: 0.85rem;">Heading Structure</span>
+                            <span class="audit-item-status">
+                                <span class="${metrics.headingCount > 0 ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${metrics.headingCount > 0 ? `${metrics.h2Count || 0} H2, ${metrics.h3Count || 0} H3` : 'No Headings'}</span>
+                            </span>
+                        `;
+                        metricsContainer.appendChild(headingsItem);
+
+                        // Images
+                        const imagesItem = document.createElement('div');
+                        imagesItem.className = 'audit-item ' + (metrics.imageCount > 0 ? 'found' : 'missing');
+                        imagesItem.style.padding = '8px 12px';
+                        imagesItem.innerHTML = `
+                            <span class="audit-item-name" style="font-size: 0.85rem;">Images</span>
+                            <span class="audit-item-status">
+                                <span class="${metrics.imageCount > 0 ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${metrics.imageCount > 0 ? `${metrics.imageCount} images` : 'No Images'}</span>
+                            </span>
+                        `;
+                        metricsContainer.appendChild(imagesItem);
+
+                        // Videos
+                        const videosItem = document.createElement('div');
+                        videosItem.className = 'audit-item ' + (metrics.videoCount > 0 ? 'found' : 'missing');
+                        videosItem.style.padding = '8px 12px';
+                        videosItem.innerHTML = `
+                            <span class="audit-item-name" style="font-size: 0.85rem;">Videos</span>
+                            <span class="audit-item-status">
+                                <span class="${metrics.videoCount > 0 ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${metrics.videoCount > 0 ? `${metrics.videoCount} videos` : 'No Videos'}</span>
+                            </span>
+                        `;
+                        metricsContainer.appendChild(videosItem);
+
+                        // Table of Contents
+                        const tocItem = document.createElement('div');
+                        tocItem.className = 'audit-item ' + (metrics.hasTOC ? 'found' : 'missing');
+                        tocItem.style.padding = '8px 12px';
+                        tocItem.innerHTML = `
+                            <span class="audit-item-name" style="font-size: 0.85rem;">Table of Contents</span>
+                            <span class="audit-item-status">
+                                <span class="${metrics.hasTOC ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${metrics.hasTOC ? 'Found' : 'Not Found'}</span>
+                            </span>
+                        `;
+                        metricsContainer.appendChild(tocItem);
+
+                        // FAQ Section
+                        const faqItem = document.createElement('div');
+                        faqItem.className = 'audit-item ' + (metrics.hasFAQ ? 'found' : 'missing');
+                        faqItem.style.padding = '8px 12px';
+                        faqItem.innerHTML = `
+                            <span class="audit-item-name" style="font-size: 0.85rem;">FAQ Section</span>
+                            <span class="audit-item-status">
+                                <span class="${metrics.hasFAQ ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${metrics.hasFAQ ? 'Found' : 'Not Found'}</span>
+                            </span>
+                        `;
+                        metricsContainer.appendChild(faqItem);
+
+                        // Schema Markup
+                        if (metrics.schemaMarkup) {
+                            const schemaItem = document.createElement('div');
+                            const hasSchema = metrics.schemaMarkup.hasStructuredData;
+                            schemaItem.className = 'audit-item ' + (hasSchema ? 'found' : 'missing');
+                            schemaItem.style.padding = '8px 12px';
+                            let schemaDisplay = hasSchema ? (metrics.schemaMarkup.types?.join(', ') || 'Found') : 'Not Found';
+                            schemaItem.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">Schema Markup</span>
+                                <span class="audit-item-status">
+                                    <span class="${hasSchema ? 'status-found' : 'status-missing'}" style="font-size: 0.8rem;">${truncate(schemaDisplay, 25)}</span>
+                                </span>
+                            `;
+                            metricsContainer.appendChild(schemaItem);
+                        }
+
+                        // Reading Level
+                        if (metrics.readingLevel) {
+                            const levelItem = document.createElement('div');
+                            levelItem.className = 'audit-item found';
+                            levelItem.style.padding = '8px 12px';
+                            levelItem.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">Reading Level</span>
+                                <span class="audit-item-status">
+                                    <span class="status-found" style="font-size: 0.8rem;">${metrics.readingLevel.grade || 'N/A'} (Score: ${Math.round(metrics.readingLevel.score || 0)})</span>
+                                </span>
+                            `;
+                            metricsContainer.appendChild(levelItem);
+                        }
+
+                        articleHeader.appendChild(metricsContainer);
+                    } else if (article.factors) {
+                        // Fallback to basic factors if no detailed metrics
+                        Object.keys(article.factors).forEach(factorKey => {
+                            const factor = article.factors[factorKey];
+                            const item = document.createElement('div');
+                            item.className = 'audit-item ' + (factor.found ? 'found' : 'missing');
+                            item.style.padding = '8px 12px';
+
+                            if (!factor.found) {
+                                item.style.setProperty('--severity-color', severityColors[factor.severity]);
+                            }
+
+                            item.innerHTML = `
+                                <span class="audit-item-name" style="font-size: 0.85rem;">${factor.label}</span>
+                                <span class="audit-item-status">
+                                    ${factor.found
+                                        ? `<span class="status-found" style="font-size: 0.8rem;">${factor.value ? truncate(factor.value, 20) : 'Found'}</span>`
+                                        : `<span class="status-missing" style="font-size: 0.8rem;">Missing</span>
+                                           <span class="severity-badge severity-${factor.severity}" style="font-size: 0.7rem;">${factor.severity}</span>`
+                                    }
+                                </span>
+                            `;
+                            articleHeader.appendChild(item);
+                        });
+                    }
+
+                    articlePagesList.appendChild(articleHeader);
+                });
+            } else {
+                articleSection.style.display = 'none';
+            }
+
+            // Recommendations
+            const recommendationsList = document.getElementById('recommendationsList');
+            recommendationsList.innerHTML = '';
+
+            if (summary.recommendations.length > 0) {
+                summary.recommendations.forEach(rec => {
+                    const item = document.createElement('li');
+                    item.className = 'recommendation-item';
+                    item.innerHTML = `
+                        <span class="severity-dot" style="background-color: ${severityColors[rec.severity]}"></span>
+                        <span>${rec.message}</span>
+                    `;
+                    recommendationsList.appendChild(item);
+                });
+            } else {
+                recommendationsList.innerHTML = '<li class="recommendation-item" style="color: #4ade80;">No issues found! Great job!</li>';
+            }
+
+            document.getElementById('auditResults').classList.add('active');
+        }
+
+        // Helper functions for audit
+        function formatPageName(pageKey) {
+            return pageKey.split('_').map(word =>
+                word.charAt(0).toUpperCase() + word.slice(1)
+            ).join(' ');
+        }
+
+        function truncate(str, maxLen) {
+            if (!str) return '';
+            return str.length > maxLen ? str.substring(0, maxLen) + '...' : str;
+        }
+
+        function showCrawlProgress(text) {
+            document.getElementById('crawlProgress').classList.add('active');
+            document.getElementById('progressText').textContent = text;
+            document.getElementById('progressFill').style.width = '10%';
+        }
+
+        function updateCrawlProgress(percent, text) {
+            document.getElementById('progressFill').style.width = percent + '%';
+            if (text) {
+                document.getElementById('progressText').textContent = text;
+            }
+        }
+
+        function hideCrawlProgress() {
+            document.getElementById('crawlProgress').classList.remove('active');
+        }
+
+        // Toggle dropdown visibility
+        function toggleDropdown(dropdownId, triggerElement) {
+            const dropdown = document.getElementById(dropdownId);
+            const isShown = dropdown.classList.contains('show');
+
+            // Close all dropdowns first
+            document.querySelectorAll('.metric-dropdown').forEach(d => d.classList.remove('show'));
+            document.querySelectorAll('.metric-expandable').forEach(e => e.classList.remove('expanded'));
+
+            // Toggle this one if it wasn't open
+            if (!isShown) {
+                dropdown.classList.add('show');
+                triggerElement.classList.add('expanded');
+            }
+        }
+
+        async function analyzeArticle() {
+            const urlInput = document.getElementById('urlInput');
+            const url = urlInput.value.trim();
+
+            if (!url) {
+                showError('Please enter a valid URL');
+                return;
+            }
+
+            if (!isValidUrl(url)) {
+                showError('Please enter a valid URL starting with http:// or https://');
+                return;
+            }
+
+            hideError();
+            showLoading();
+            hideResults();
+
+            try {
+                // Step 1: Crawl the page
+                updateLoadingText('Crawling article content...');
+                const crawlResponse = await fetch('api/crawl.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+
+                const crawlData = await crawlResponse.json();
+
+                // Debug: Log version to verify code is updated
+                console.log('Crawl API version:', crawlData._version || 'NOT SET - old code being served!');
+                console.log('hasAuthor:', crawlData.metrics?.hasAuthor, '| Debug:', crawlData.metrics?.authorDebug);
+                console.log('authorDetails:', crawlData.metrics?.authorDetails);
+                console.log('hasCitations:', crawlData.metrics?.hasCitations);
+                console.log('publishDateSource:', crawlData.metrics?.publishDateSource, '| visibleDateDebug:', crawlData.metrics?.visibleDateDebug);
+                console.log('hasVisibleDate:', crawlData.metrics?.hasVisibleDate, '| hasSchemaDate:', crawlData.metrics?.hasSchemaDate);
+                console.log('lastUpdated:', crawlData.metrics?.lastUpdated);
+
+                if (!crawlResponse.ok || crawlData.error) {
+                    throw new Error(crawlData.error || 'Failed to crawl the article');
+                }
+
+                // Step 2: Analyze with AI
+                updateLoadingText('Analyzing content with AI...');
+                const analyzeResponse = await fetch('api/analyze.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        url,
+                        content: crawlData.content,
+                        metrics: crawlData.metrics
+                    })
+                });
+
+                const analysisData = await analyzeResponse.json();
+
+                if (!analyzeResponse.ok || analysisData.error) {
+                    throw new Error(analysisData.error || 'Failed to analyze the article');
+                }
+
+                // Display results
+                hideLoading();
+                displayResults(crawlData, analysisData);
+
+            } catch (error) {
+                hideLoading();
+                showError(error.message);
+            }
+        }
+
+        function isValidUrl(string) {
+            try {
+                const url = new URL(string);
+                return url.protocol === 'http:' || url.protocol === 'https:';
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('analyzeBtn').disabled = true;
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+            document.getElementById('analyzeBtn').disabled = false;
+        }
+
+        function updateLoadingText(text) {
+            document.getElementById('loadingText').textContent = text;
+        }
+
+        function showError(message) {
+            const errorEl = document.getElementById('errorMessage');
+            errorEl.textContent = message;
+            errorEl.classList.add('active');
+        }
+
+        function hideError() {
+            document.getElementById('errorMessage').classList.remove('active');
+        }
+
+        function hideResults() {
+            document.getElementById('results').classList.remove('active');
+        }
+
+        function displayResults(crawlData, analysisData) {
+            const metrics = crawlData.metrics;
+            const analysis = analysisData.analysis;
+
+            // Overall Score
+            const score = analysis.overallScore || 0;
+            document.getElementById('scoreValue').textContent = score;
+            document.getElementById('scoreLabel').textContent = getScoreLabel(score);
+
+            const scoreCircle = document.getElementById('overallScore');
+            scoreCircle.style.setProperty('--score-color', getScoreColor(score));
+
+            // Content Metrics
+            document.getElementById('wordCount').textContent = metrics.wordCount.toLocaleString();
+            document.getElementById('wordCount').className = 'metric-value ' + (metrics.wordCount >= 1000 ? 'good' : metrics.wordCount >= 500 ? 'warning' : 'bad');
+
+            document.getElementById('readingTime').textContent = metrics.readingTime + ' min';
+            document.getElementById('paragraphCount').textContent = metrics.paragraphCount;
+            document.getElementById('avgParagraphLength').textContent = metrics.avgParagraphLength + ' words';
+
+            // Structure Metrics
+            document.getElementById('hasHeadings').innerHTML = metrics.hasHeadings ? '<span class="check-icon">✓ Yes</span>' : '<span class="cross-icon">✗ No</span>';
+            document.getElementById('headingCount').textContent = metrics.headingCount;
+            document.getElementById('hasLists').innerHTML = metrics.hasLists ? '<span class="check-icon">✓ Yes</span>' : '<span class="cross-icon">✗ No</span>';
+            document.getElementById('hasTables').innerHTML = metrics.hasTables ? '<span class="check-icon">✓ Yes</span>' : '<span class="cross-icon">✗ No</span>';
+
+            // Media & References
+            document.getElementById('imageCount').textContent = metrics.imageCount;
+            document.getElementById('imageCount').className = 'metric-value ' + (metrics.imageCount >= 3 ? 'good' : metrics.imageCount >= 1 ? 'warning' : 'bad');
+
+            // Video metrics
+            document.getElementById('hasVideos').innerHTML = metrics.hasVideos ? '<span class="check-icon">✓ Yes</span>' : '<span class="cross-icon">✗ No</span>';
+            document.getElementById('videoCount').textContent = metrics.videoCount || 0;
+            document.getElementById('videoCount').className = 'metric-value ' + (metrics.videoCount >= 1 ? 'good' : '');
+
+            // Show video sources if there are videos
+            if (metrics.videoSources && metrics.videoSources.length > 0) {
+                document.getElementById('videoSourcesRow').style.display = 'flex';
+                document.getElementById('videoSources').textContent = metrics.videoSources.join(', ');
+                document.getElementById('videoSources').className = 'metric-value good';
+            } else {
+                document.getElementById('videoSourcesRow').style.display = 'none';
+            }
+
+            document.getElementById('hasCitations').innerHTML = metrics.hasCitations ? '<span class="check-icon">✓ Yes</span>' : '<span class="cross-icon">✗ No</span>';
+            document.getElementById('internalLinks').textContent = metrics.internalLinkCount || 0;
+            document.getElementById('externalLinks').textContent = metrics.externalLinkCount + (metrics.uniqueExternalDomains ? ` (${metrics.uniqueExternalDomains} domains)` : '');
+            document.getElementById('hasAuthor').innerHTML = metrics.hasAuthor ? '<span class="check-icon">✓ Yes</span>' : '<span class="cross-icon">✗ No</span>';
+
+            // Trust Score
+            const trustScore = analysis.trustScore || 0;
+            document.getElementById('trustScoreValue').textContent = trustScore;
+            document.getElementById('trustScoreLabel').textContent = getTrustLabel(trustScore);
+            const trustCircle = document.getElementById('trustScoreCircle');
+            trustCircle.style.setProperty('--score-color', getTrustColor(trustScore));
+
+            // Page Type Detection
+            const pageType = metrics.pageType || { pageType: 'article', confidence: 0 };
+            const isProductPage = pageType.pageType === 'product';
+
+            document.getElementById('pageTypeValue').textContent = isProductPage ? 'Product Page' : 'Article';
+            document.getElementById('pageTypeValue').style.color = isProductPage ? '#10b981' : '#e94560';
+            document.getElementById('pageTypeConfidence').textContent = pageType.confidence + '% confidence';
+
+            // Show signals as tooltip
+            if (pageType.signals && pageType.signals.length > 0) {
+                document.getElementById('pageTypeBadge').title = 'Signals: ' + pageType.signals.join(', ');
+            }
+
+            // Product Metrics (only for product pages)
+            if (isProductPage && metrics.productMetrics) {
+                document.getElementById('productMetricsCard').style.display = 'block';
+                const pm = metrics.productMetrics;
+
+                // Price
+                const priceInfo = pm.priceInfo || {};
+                if (priceInfo.hasPrice) {
+                    let priceText = priceInfo.priceValue ? (priceInfo.currency || '$') + priceInfo.priceValue : 'Displayed';
+                    if (priceInfo.hasSalePrice) priceText += ' (On Sale)';
+                    document.getElementById('productPrice').innerHTML = '<span class="check-icon">✓ ' + priceText + '</span>';
+                } else {
+                    document.getElementById('productPrice').innerHTML = '<span class="cross-icon">✗ Not displayed</span>';
+                }
+
+                // Shipping
+                const shippingInfo = pm.shippingInfo || {};
+                if (shippingInfo.hasFreeShipping) {
+                    document.getElementById('productShipping').innerHTML = '<span class="check-icon">✓ Free Shipping</span>';
+                } else if (shippingInfo.hasShippingCost) {
+                    document.getElementById('productShipping').innerHTML = '<span class="check-icon">✓ Cost shown</span>';
+                } else {
+                    document.getElementById('productShipping').innerHTML = '<span class="cross-icon">✗ Not shown</span>';
+                }
+
+                // Delivery Estimate
+                if (shippingInfo.hasDeliveryEstimate) {
+                    document.getElementById('productDelivery').innerHTML = '<span class="check-icon">✓ ' + (shippingInfo.deliveryTimeText || 'Available') + '</span>';
+                } else {
+                    document.getElementById('productDelivery').innerHTML = '<span class="cross-icon">✗ Not shown</span>';
+                }
+
+                // Payment Methods
+                const paymentInfo = pm.paymentMethods || {};
+                if (paymentInfo.hasPaymentMethods && paymentInfo.methodsCount > 0) {
+                    const methods = paymentInfo.methods ? paymentInfo.methods.slice(0, 3).join(', ') : '';
+                    document.getElementById('productPayment').innerHTML = '<span class="check-icon">✓ ' + paymentInfo.methodsCount + ' methods</span>';
+                    document.getElementById('productPayment').title = methods;
+                } else {
+                    document.getElementById('productPayment').innerHTML = '<span class="cross-icon">✗ Not shown</span>';
+                }
+
+                // Return Policy
+                const returnPolicy = pm.returnPolicy || {};
+                if (returnPolicy.hasReturnPolicy) {
+                    let returnText = returnPolicy.returnPeriod || 'Available';
+                    if (returnPolicy.hasFreeReturns) returnText += ' (Free)';
+                    document.getElementById('productReturns').innerHTML = '<span class="check-icon">✓ ' + returnText + '</span>';
+                } else {
+                    document.getElementById('productReturns').innerHTML = '<span class="cross-icon">✗ Not found</span>';
+                }
+
+                // Warranty
+                const warrantyInfo = pm.warrantyInfo || {};
+                if (warrantyInfo.hasWarranty || warrantyInfo.hasGuarantee) {
+                    document.getElementById('productWarranty').innerHTML = '<span class="check-icon">✓ ' + (warrantyInfo.warrantyText || 'Available') + '</span>';
+                } else {
+                    document.getElementById('productWarranty').innerHTML = '<span class="cross-icon">✗ Not found</span>';
+                }
+
+                // Product Specs
+                const productSpecs = pm.productSpecs || {};
+                if (productSpecs.hasSpecifications) {
+                    let specDetails = [];
+                    if (productSpecs.hasWeight) specDetails.push('Weight');
+                    if (productSpecs.hasDimensions) specDetails.push('Dimensions');
+                    if (productSpecs.hasMaterials) specDetails.push('Materials');
+                    const specText = productSpecs.specCount + ' specs' + (specDetails.length > 0 ? ' (' + specDetails.join(', ') + ')' : '');
+                    document.getElementById('productSpecs').innerHTML = '<span class="check-icon">✓ ' + specText + '</span>';
+                } else {
+                    document.getElementById('productSpecs').innerHTML = '<span class="cross-icon">✗ Not found</span>';
+                }
+
+                // Customer Reviews
+                const productReviews = pm.productReviews || {};
+                if (productReviews.hasReviews) {
+                    let reviewText = productReviews.reviewCount ? productReviews.reviewCount + ' reviews' : 'Available';
+                    if (productReviews.ratingValue) reviewText += ' (' + productReviews.ratingValue + '/5)';
+                    if (productReviews.hasVerifiedReviews) reviewText += ' ✓Verified';
+                    document.getElementById('productReviews').innerHTML = '<span class="check-icon">✓ ' + reviewText + '</span>';
+                } else {
+                    document.getElementById('productReviews').innerHTML = '<span class="cross-icon">✗ Not found</span>';
+                }
+            } else {
+                document.getElementById('productMetricsCard').style.display = 'none';
+            }
+
+            // Trust Signals
+            document.getElementById('isHTTPS').innerHTML = metrics.isHTTPS ? '<span class="check-icon">✓ Yes</span>' : '<span class="cross-icon">✗ No</span>';
+
+            // Debug: Log detection info to console
+            if (metrics._debug) {
+                console.log('=== DEBUG INFO ===');
+                console.log('Raw HTML Length:', metrics._debug.rawHtmlLength);
+                console.log('Has JSON-LD tag:', metrics._debug.hasJsonLdTag || false);
+                console.log('JSON-LD count:', metrics._debug.jsonLdCount || 0);
+                console.log('Has datePublished:', metrics._debug.hasDatePublished || false);
+                console.log('datePublished value:', metrics._debug.datePublishedValue || 'N/A');
+                console.log('Has OG tags:', metrics._debug.hasOgTags || false);
+                console.log('Has Twitter tags:', metrics._debug.hasTwitterTags || false);
+                console.log('Schema markup result:', metrics.schemaMarkup);
+                console.log('Publish date result:', metrics.publishDate);
+                console.log('==================');
+            }
+
+            // Schema Markup with dropdown
+            const schemaTypes = metrics.schemaMarkup && metrics.schemaMarkup.types ?
+                (Array.isArray(metrics.schemaMarkup.types) ? metrics.schemaMarkup.types : Object.values(metrics.schemaMarkup.types)) : [];
+            const schemaCount = schemaTypes.length;
+            document.getElementById('schemaCount').textContent = schemaCount > 0 ? schemaCount + ' types' : 'None';
+            document.getElementById('schemaCount').className = 'metric-value metric-expandable ' + (schemaCount > 0 ? 'good' : 'bad');
+
+            // Populate schema dropdown
+            let schemaDropdownHtml = '';
+            if (schemaCount > 0) {
+                schemaDropdownHtml = '<div style="display: flex; flex-wrap: wrap; gap: 4px;">';
+                schemaTypes.forEach(type => {
+                    schemaDropdownHtml += `<span class="schema-tag">${type}</span>`;
+                });
+                schemaDropdownHtml += '</div>';
+            } else {
+                schemaDropdownHtml = '<div class="metric-dropdown-item"><span class="metric-dropdown-label">No schema markup detected</span></div>';
+            }
+            document.getElementById('schemaDropdown').innerHTML = schemaDropdownHtml;
+
+            // Author Details with dropdown
+            const authorDetails = metrics.authorDetails || {};
+            const authorScore = authorDetails.score || 0;
+            document.getElementById('authorDetails').textContent = authorScore + '/5';
+            document.getElementById('authorDetails').className = 'metric-value metric-expandable ' + (authorScore >= 3 ? 'good' : authorScore >= 1 ? 'warning' : 'bad');
+
+            // Populate author dropdown
+            let authorDropdownHtml = `
+                <div class="metric-dropdown-item">
+                    <span class="metric-dropdown-label">Author Name</span>
+                    <span class="metric-dropdown-value ${authorDetails.hasAuthor ? 'detected' : 'not-detected'}">${authorDetails.authorName || (authorDetails.hasAuthor ? 'Yes' : 'Not found')}</span>
+                </div>
+                <div class="metric-dropdown-item">
+                    <span class="metric-dropdown-label">Author Bio</span>
+                    <span class="metric-dropdown-value ${authorDetails.hasBio ? 'detected' : 'not-detected'}">${authorDetails.hasBio ? '✓ Found' : '✗ Not found'}</span>
+                </div>
+                <div class="metric-dropdown-item">
+                    <span class="metric-dropdown-label">Author Image</span>
+                    <span class="metric-dropdown-value ${authorDetails.hasImage ? 'detected' : 'not-detected'}">${authorDetails.hasImage ? '✓ Found' : '✗ Not found'}</span>
+                </div>
+                <div class="metric-dropdown-item">
+                    <span class="metric-dropdown-label">Social Links</span>
+                    <span class="metric-dropdown-value ${authorDetails.hasSocialLinks ? 'detected' : 'not-detected'}">${authorDetails.hasSocialLinks ? '✓ Found' : '✗ Not found'}</span>
+                </div>
+                <div class="metric-dropdown-item">
+                    <span class="metric-dropdown-label">Credentials</span>
+                    <span class="metric-dropdown-value ${authorDetails.hasCredentials ? 'detected' : 'not-detected'}">${authorDetails.hasCredentials ? '✓ Found' : '✗ Not found'}</span>
+                </div>
+            `;
+            if (authorDetails.source) {
+                authorDropdownHtml += `
+                <div class="metric-dropdown-item">
+                    <span class="metric-dropdown-label">Source</span>
+                    <span class="metric-dropdown-value">${authorDetails.source}</span>
+                </div>`;
+            }
+            document.getElementById('authorDropdown').innerHTML = authorDropdownHtml;
+
+            // Contact Info with dropdown
+            const contactInfo = metrics.contactInfo || {};
+            let contactCount = 0;
+            if (contactInfo.hasEmail) contactCount++;
+            if (contactInfo.hasPhone) contactCount++;
+            if (contactInfo.hasContactPage) contactCount++;
+            document.getElementById('contactInfo').textContent = contactCount + '/3';
+            document.getElementById('contactInfo').className = 'metric-value metric-expandable ' + (contactCount >= 2 ? 'good' : contactCount >= 1 ? 'warning' : 'bad');
+
+            // Populate contact dropdown
+            let contactDropdownHtml = `
+                <div class="metric-dropdown-item">
+                    <span class="metric-dropdown-label">Email Address</span>
+                    <span class="metric-dropdown-value ${contactInfo.hasEmail ? 'detected' : 'not-detected'}">${contactInfo.hasEmail ? (contactInfo.email || '✓ Found') : '✗ Not found'}</span>
+                </div>
+                <div class="metric-dropdown-item">
+                    <span class="metric-dropdown-label">Phone Number</span>
+                    <span class="metric-dropdown-value ${contactInfo.hasPhone ? 'detected' : 'not-detected'}">${contactInfo.hasPhone ? (contactInfo.phone || '✓ Found') : '✗ Not found'}</span>
+                </div>
+                <div class="metric-dropdown-item">
+                    <span class="metric-dropdown-label">Contact Page</span>
+                    <span class="metric-dropdown-value ${contactInfo.hasContactPage ? 'detected' : 'not-detected'}">${contactInfo.hasContactPage ? '✓ Found' : '✗ Not found'}</span>
+                </div>
+            `;
+            if (contactInfo.hasAddress) {
+                contactDropdownHtml += `
+                <div class="metric-dropdown-item">
+                    <span class="metric-dropdown-label">Physical Address</span>
+                    <span class="metric-dropdown-value detected">✓ Found</span>
+                </div>`;
+            }
+            document.getElementById('contactDropdown').innerHTML = contactDropdownHtml;
+
+            const authLinks = metrics.authoritativeLinks ? metrics.authoritativeLinks.count : 0;
+            document.getElementById('authoritativeLinks').textContent = authLinks;
+            document.getElementById('authoritativeLinks').className = 'metric-value ' + (authLinks >= 3 ? 'good' : authLinks >= 1 ? 'warning' : 'bad');
+
+            // Social Proof with dropdown
+            const socialProof = metrics.socialProof || {};
+            let socialCount = 0;
+            if (socialProof.hasComments) socialCount++;
+            if (socialProof.hasShareButtons) socialCount++;
+            if (socialProof.hasSocialLinks) socialCount++;
+            document.getElementById('socialProof').textContent = socialCount + '/3';
+            document.getElementById('socialProof').className = 'metric-value metric-expandable ' + (socialCount >= 2 ? 'good' : socialCount >= 1 ? 'warning' : 'bad');
+
+            // Populate social proof dropdown
+            let socialDropdownHtml = `
+                <div class="metric-dropdown-item">
+                    <span class="metric-dropdown-label">Comments Section</span>
+                    <span class="metric-dropdown-value ${socialProof.hasComments ? 'detected' : 'not-detected'}">${socialProof.hasComments ? '✓ Found' : '✗ Not found'}</span>
+                </div>
+                <div class="metric-dropdown-item">
+                    <span class="metric-dropdown-label">Share Buttons</span>
+                    <span class="metric-dropdown-value ${socialProof.hasShareButtons ? 'detected' : 'not-detected'}">${socialProof.hasShareButtons ? '✓ Found' : '✗ Not found'}</span>
+                </div>
+                <div class="metric-dropdown-item">
+                    <span class="metric-dropdown-label">Social Links</span>
+                    <span class="metric-dropdown-value ${socialProof.hasSocialLinks ? 'detected' : 'not-detected'}">${socialProof.hasSocialLinks ? '✓ Found' : '✗ Not found'}</span>
+                </div>
+            `;
+            if (socialProof.commentCount) {
+                socialDropdownHtml += `
+                <div class="metric-dropdown-item">
+                    <span class="metric-dropdown-label">Comment Count</span>
+                    <span class="metric-dropdown-value">${socialProof.commentCount}</span>
+                </div>`;
+            }
+            document.getElementById('socialDropdown').innerHTML = socialDropdownHtml;
+
+            const adLevel = metrics.adDensity ? metrics.adDensity.density : 'unknown';
+            const adCount = metrics.adDensity ? metrics.adDensity.count : 0;
+            document.getElementById('adDensity').textContent = adLevel.charAt(0).toUpperCase() + adLevel.slice(1) + ' (' + adCount + ' ads)';
+            document.getElementById('adDensity').className = 'metric-value ' + (adLevel === 'low' || adLevel === 'none' ? 'good' : adLevel === 'medium' ? 'warning' : 'bad');
+
+            // Trust Pages - About, Terms, Privacy, Cookies, Contact
+            document.getElementById('hasAboutPage').innerHTML = metrics.hasAboutPage ? '<span class="check-icon">✓ Found</span>' : '<span class="cross-icon">✗ Not found</span>';
+            document.getElementById('hasTermsPage').innerHTML = metrics.hasTermsPage ? '<span class="check-icon">✓ Found</span>' : '<span class="cross-icon">✗ Not found</span>';
+            document.getElementById('hasPrivacyPolicy').innerHTML = metrics.hasPrivacyPolicy ? '<span class="check-icon">✓ Found</span>' : '<span class="cross-icon">✗ Not found</span>';
+            document.getElementById('hasCookiesPolicy').innerHTML = metrics.hasCookiesPolicy ? '<span class="check-icon">✓ Found</span>' : '<span class="cross-icon">✗ Not found</span>';
+            document.getElementById('hasContactPage').innerHTML = metrics.hasContactPage ? '<span class="check-icon">✓ Found</span>' : '<span class="cross-icon">✗ Not found</span>';
+
+            // Affiliate Information
+            const affiliateInfo = metrics.affiliateInfo || {};
+            const hasAffiliateLinks = affiliateInfo.hasAffiliateLinks || false;
+            const affiliateLinkCount = affiliateInfo.affiliateLinkCount || 0;
+            const affiliateNetworks = affiliateInfo.affiliateNetworks || [];
+            const hasDisclosure = affiliateInfo.hasDisclosure || false;
+            const disclosurePosition = affiliateInfo.disclosurePosition || null;
+
+            // Only show affiliate section if affiliate links are detected
+            if (hasAffiliateLinks) {
+                document.getElementById('affiliateSection').style.display = 'block';
+                document.getElementById('affiliateLinkCount').textContent = affiliateLinkCount;
+                document.getElementById('affiliateLinkCount').className = 'metric-value warning';
+
+                // Show networks (capitalize first letter)
+                const networkNames = affiliateNetworks.map(n => n.charAt(0).toUpperCase() + n.slice(1)).join(', ');
+                document.getElementById('affiliateNetworks').textContent = networkNames || 'Unknown';
+                document.getElementById('affiliateNetworks').className = 'metric-value';
+
+                // Disclosure status
+                if (hasDisclosure) {
+                    if (disclosurePosition === 'before_content') {
+                        document.getElementById('affiliateDisclosure').innerHTML = '<span class="check-icon">✓ Present (before content)</span>';
+                        document.getElementById('affiliateDisclosure').className = 'metric-value good';
+                    } else {
+                        document.getElementById('affiliateDisclosure').innerHTML = '<span class="warning-icon">⚠ Present (after content)</span>';
+                        document.getElementById('affiliateDisclosure').className = 'metric-value warning';
+                    }
+                } else {
+                    document.getElementById('affiliateDisclosure').innerHTML = '<span class="cross-icon">✗ Missing</span>';
+                    document.getElementById('affiliateDisclosure').className = 'metric-value bad';
+                }
+            } else {
+                document.getElementById('affiliateSection').style.display = 'none';
+            }
+
+            // Publish Date - now shows source (schema-only vs visible)
+            const publishDate = metrics.publishDate || null;
+            const publishDateSource = metrics.publishDateSource || null;
+            const hasVisibleDate = metrics.hasVisibleDate || false;
+            let publishDateDisplay = 'Not found';
+            let publishDateClass = 'warning';
+
+            if (publishDate) {
+                // Try to format the date nicely
+                try {
+                    const date = new Date(publishDate);
+                    if (!isNaN(date.getTime())) {
+                        publishDateDisplay = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+                    } else {
+                        publishDateDisplay = publishDate;
+                    }
+                } catch (e) {
+                    publishDateDisplay = publishDate;
+                }
+
+                // Add source indicator
+                if (publishDateSource === 'schema') {
+                    publishDateDisplay += ' (schema only)';
+                    publishDateClass = 'warning'; // Schema-only is not ideal
+                } else if (publishDateSource === 'visible') {
+                    publishDateClass = 'good';
+                } else if (publishDateSource === 'both') {
+                    publishDateClass = 'good';
+                }
+            }
+            document.getElementById('publishDate').textContent = publishDateDisplay;
+            document.getElementById('publishDate').className = 'metric-value ' + publishDateClass;
+
+            // Last Updated - also show schema-only indicator
+            const lastUpdatedData = metrics.lastUpdated || {};
+            const lastUpdatedDate = lastUpdatedData.date || null;
+            const lastUpdatedSource = lastUpdatedData.source || null;
+            let lastUpdatedDisplay = lastUpdatedDate || 'Not found';
+            let lastUpdatedClass = 'warning';
+
+            if (lastUpdatedDate) {
+                if (lastUpdatedSource === 'schema') {
+                    lastUpdatedDisplay += ' (schema only)';
+                    lastUpdatedClass = 'warning';
+                } else if (lastUpdatedSource === 'visible' || lastUpdatedSource === 'both') {
+                    lastUpdatedClass = 'good';
+                }
+            }
+            document.getElementById('lastUpdated').textContent = lastUpdatedDisplay;
+            document.getElementById('lastUpdated').className = 'metric-value ' + lastUpdatedClass;
+
+            // WHOIS Information
+            const whoisInfo = metrics.whoisInfo || {};
+            if (whoisInfo && !whoisInfo.error) {
+                // WHOIS Status (Public/Private)
+                const whoisStatusEl = document.getElementById('whoisStatus');
+                if (whoisInfo.isPublic) {
+                    whoisStatusEl.innerHTML = '<span class="check-icon">✓ Public</span>';
+                    whoisStatusEl.className = 'metric-value good';
+                } else {
+                    whoisStatusEl.textContent = 'Private';
+                    whoisStatusEl.className = 'metric-value warning';
+                }
+
+                // Domain Age
+                const domainAgeEl = document.getElementById('domainAge');
+                if (whoisInfo.domainAge) {
+                    const years = Math.round(whoisInfo.domainAge);
+                    domainAgeEl.textContent = years + ' year' + (years !== 1 ? 's' : '');
+                    domainAgeEl.className = 'metric-value ' + (years >= 5 ? 'good' : years >= 2 ? 'warning' : 'bad');
+                } else {
+                    domainAgeEl.textContent = 'Unknown';
+                    domainAgeEl.className = 'metric-value warning';
+                }
+
+                // Registration Expiry
+                const expiryEl = document.getElementById('registrationExpiry');
+                if (whoisInfo.expiryDate) {
+                    const yearsRemaining = whoisInfo.registrationYearsRemaining || 0;
+                    expiryEl.textContent = whoisInfo.expiryDate + ' (' + Math.round(yearsRemaining) + 'y)';
+                    expiryEl.className = 'metric-value ' + (yearsRemaining >= 3 ? 'good' : yearsRemaining >= 1 ? 'warning' : 'bad');
+                } else {
+                    expiryEl.textContent = 'Unknown';
+                    expiryEl.className = 'metric-value warning';
+                }
+
+                // Registrar
+                const registrarEl = document.getElementById('registrar');
+                registrarEl.textContent = whoisInfo.registrar || 'Unknown';
+                registrarEl.className = 'metric-value';
+            } else {
+                // WHOIS lookup failed
+                document.getElementById('whoisStatus').textContent = 'Unavailable';
+                document.getElementById('whoisStatus').className = 'metric-value warning';
+                document.getElementById('domainAge').textContent = 'Unknown';
+                document.getElementById('domainAge').className = 'metric-value warning';
+                document.getElementById('registrationExpiry').textContent = 'Unknown';
+                document.getElementById('registrationExpiry').className = 'metric-value warning';
+                document.getElementById('registrar').textContent = 'Unknown';
+                document.getElementById('registrar').className = 'metric-value warning';
+            }
+
+            // Content Quality
+            const readingLevel = metrics.readingLevel || {};
+            document.getElementById('readingLevel').textContent = readingLevel.level || 'Unknown';
+            document.getElementById('fleschScore').textContent = readingLevel.score ? readingLevel.score.toFixed(1) : '--';
+            document.getElementById('fleschScore').className = 'metric-value ' + (readingLevel.score >= 60 ? 'good' : readingLevel.score >= 30 ? 'warning' : 'bad');
+
+            const sentenceAnalysis = metrics.sentenceAnalysis || {};
+            document.getElementById('sentenceVariety').textContent = sentenceAnalysis.variety ? sentenceAnalysis.variety.toFixed(1) : '--';
+            document.getElementById('sentenceVariety').className = 'metric-value ' + (sentenceAnalysis.variety >= 25 ? 'good' : sentenceAnalysis.variety >= 15 ? 'warning' : 'bad');
+
+            const keywordAnalysis = metrics.keywordAnalysis || {};
+            const topKeyword = keywordAnalysis.topKeywords && keywordAnalysis.topKeywords[0] ? keywordAnalysis.topKeywords[0].word : 'N/A';
+            document.getElementById('keywordDensity').textContent = keywordAnalysis.isStuffed ? 'Over-optimized' : 'Normal';
+            document.getElementById('keywordDensity').className = 'metric-value ' + (keywordAnalysis.isStuffed ? 'bad' : 'good');
+
+            document.getElementById('hasTOC').innerHTML = metrics.hasTOC ? '<span class="check-icon">✓ Yes</span>' : '<span class="cross-icon">✗ No</span>';
+            document.getElementById('hasFAQ').innerHTML = metrics.hasFAQ ? '<span class="check-icon">✓ Yes</span>' : '<span class="cross-icon">✗ No</span>';
+            document.getElementById('hasCodeBlocks').innerHTML = metrics.hasCodeBlocks ? '<span class="check-icon">✓ Yes</span>' : '<span class="cross-icon">✗ No</span>';
+
+            // Screenshot
+            if (crawlData.screenshot) {
+                document.getElementById('screenshot').src = crawlData.screenshot;
+                document.getElementById('screenshotContainer').style.display = 'block';
+            }
+
+            // AI Analysis
+            document.getElementById('aiAnalysis').innerHTML = formatAIAnalysis(analysis.summary);
+
+            // Breakdown scores
+            document.getElementById('qualityScore').textContent = analysis.qualityScore || '--';
+            document.getElementById('qualityScore').style.color = getScoreColor(analysis.qualityScore || 0);
+
+            document.getElementById('trustScore').textContent = analysis.trustScore || '--';
+            document.getElementById('trustScore').style.color = getScoreColor(analysis.trustScore || 0);
+
+            document.getElementById('depthScore').textContent = analysis.depthScore || '--';
+            document.getElementById('depthScore').style.color = getScoreColor(analysis.depthScore || 0);
+
+            document.getElementById('practicalScore').textContent = analysis.practicalScore || '--';
+            document.getElementById('practicalScore').style.color = getScoreColor(analysis.practicalScore || 0);
+
+            document.getElementById('originalityScore').textContent = analysis.originalityScore || '--';
+            document.getElementById('originalityScore').style.color = getScoreColor(analysis.originalityScore || 0);
+
+            // Display penalties if enabled
+            displayPenalties(analysis, analysisData.displayOptions);
+
+            document.getElementById('results').classList.add('active');
+        }
+
+        function displayPenalties(analysis, displayOptions) {
+            const penaltiesCard = document.getElementById('penaltiesCard');
+            const helpfulnessPenalties = document.getElementById('helpfulnessPenalties');
+            const trustPenalties = document.getElementById('trustPenalties');
+            const helpfulnessPenaltiesList = document.getElementById('helpfulnessPenaltiesList');
+            const trustPenaltiesList = document.getElementById('trustPenaltiesList');
+            const noPenaltiesMsg = document.getElementById('noPenaltiesMsg');
+
+            // Check if we should show penalties
+            const showPenalties = displayOptions && displayOptions.show_penalties && displayOptions.show_penalties.enabled;
+
+            if (!showPenalties) {
+                penaltiesCard.style.display = 'none';
+                return;
+            }
+
+            // Get penalties from analysis
+            const redFlagPenalties = analysis.penalties || [];
+            const trustPenaltiesData = analysis.trustPenalties || [];
+
+            // Clear previous content
+            helpfulnessPenaltiesList.innerHTML = '';
+            trustPenaltiesList.innerHTML = '';
+
+            let hasHelpfulnessPenalties = false;
+            let hasTrustPenalties = false;
+
+            // Display helpfulness/red flag penalties
+            if (redFlagPenalties.length > 0) {
+                hasHelpfulnessPenalties = true;
+                redFlagPenalties.forEach(penalty => {
+                    const li = document.createElement('li');
+                    li.className = 'metric-item';
+                    li.innerHTML = `
+                        <span class="metric-name">${penalty.name || penalty.reason || penalty.label || 'Penalty'}</span>
+                        <span class="metric-value bad">-${penalty.penalty || penalty.points || 0} pts</span>
+                    `;
+                    helpfulnessPenaltiesList.appendChild(li);
+                });
+            }
+
+            // Display trust penalties
+            if (trustPenaltiesData.length > 0) {
+                hasTrustPenalties = true;
+                trustPenaltiesData.forEach(penalty => {
+                    const li = document.createElement('li');
+                    li.className = 'metric-item';
+                    li.innerHTML = `
+                        <span class="metric-name">${penalty.name || penalty.reason || penalty.label || 'Penalty'}</span>
+                        <span class="metric-value bad">-${penalty.penalty || penalty.points || 0} pts</span>
+                    `;
+                    trustPenaltiesList.appendChild(li);
+                });
+            }
+
+            // Show/hide sections based on content
+            helpfulnessPenalties.style.display = hasHelpfulnessPenalties ? 'block' : 'none';
+            trustPenalties.style.display = hasTrustPenalties ? 'block' : 'none';
+            noPenaltiesMsg.style.display = (!hasHelpfulnessPenalties && !hasTrustPenalties) ? 'block' : 'none';
+
+            // Show the penalties card
+            penaltiesCard.style.display = 'block';
+        }
+
+        function getScoreLabel(score) {
+            if (score >= 80) return 'Excellent - Highly Helpful';
+            if (score >= 60) return 'Good - Helpful Content';
+            if (score >= 40) return 'Average - Moderately Helpful';
+            if (score >= 20) return 'Below Average - Limited Value';
+            return 'Poor - Not Helpful';
+        }
+
+        function getScoreColor(score) {
+            if (score >= 80) return '#4ade80';
+            if (score >= 60) return '#a3e635';
+            if (score >= 40) return '#fbbf24';
+            if (score >= 20) return '#fb923c';
+            return '#f87171';
+        }
+
+        function getTrustLabel(score) {
+            if (score >= 80) return 'Highly Trustworthy';
+            if (score >= 60) return 'Trustworthy';
+            if (score >= 40) return 'Moderately Trustworthy';
+            if (score >= 20) return 'Low Trust';
+            return 'Not Trustworthy';
+        }
+
+        function getTrustColor(score) {
+            if (score >= 80) return '#3b82f6';
+            if (score >= 60) return '#06b6d4';
+            if (score >= 40) return '#fbbf24';
+            if (score >= 20) return '#fb923c';
+            return '#f87171';
+        }
+
+        function formatAIAnalysis(text) {
+            if (!text) return '<p>No analysis available</p>';
+
+            // Convert newlines to paragraphs and bold text
+            return text
+                .split('\n\n')
+                .filter(p => p.trim())
+                .map(p => `<p>${p.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>`)
+                .join('');
+        }
+
+        // Allow Enter key to trigger analysis
+        document.getElementById('urlInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                analyzeArticle();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Bash(php -l:*)",
+      "Bash(c:/xampp/php/php.exe -l \"c:/xampp/htdocs/shinyprints/article-analyzer/api/audit.php\")",
+      "Bash(cmd /c \"C:\\\\xampp\\\\php\\\\php.exe -l C:\\\\xampp\\\\htdocs\\\\shinyprints\\\\article-analyzer\\\\api\\\\audit.php\")",
+      "Bash(cmd /c \"C:\\\\xampp\\\\php\\\\php.exe -l C:\\\\xampp\\\\htdocs\\\\shinyprints\\\\article-analyzer\\\\api\\\\audit.php 2>&1\")",
+      "Bash(cmd /c \"cd C:\\\\xampp\\\\htdocs\\\\shinyprints\\\\article-analyzer\\\\api && C:\\\\xampp\\\\php\\\\php.exe -l audit.php\")",
+      "Bash(powershell:*)",
+      "Bash(C:xamppphpphp.exe debug_products.php)",
+      "Bash(Select-Object -First 200)",
+      "Bash(curl:*)",
+      "Bash(C:/xampp/php/php.exe:*)",
+      "Bash(C:xamppphpphp.exe:*)",
+      "Bash(where:*)",
+      "Bash(cat:*)"
+    ]
+  }
+}

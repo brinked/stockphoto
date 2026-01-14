@@ -1,0 +1,13 @@
+{
+  "name": "article-analyzer-playwright",
+  "version": "1.0.0",
+  "description": "Playwright integration for JS-rendered page fetching",
+  "main": "playwright-fetch.js",
+  "scripts": {
+    "fetch": "node playwright-fetch.js",
+    "install-browsers": "npx playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": "^1.40.0"
+  }
+}

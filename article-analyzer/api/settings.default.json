@@ -1,0 +1,281 @@
+{
+    "admin_password": "admin123",
+    "scoring_weights": {
+        "wordCount": {
+            "label": "Word Count",
+            "weight": 15,
+            "thresholds": {
+                "excellent": 2000,
+                "good": 1000,
+                "average": 500,
+                "poor": 300
+            },
+            "description": "Longer, comprehensive articles tend to be more helpful"
+        },
+        "headings": {
+            "label": "Heading Structure",
+            "weight": 10,
+            "thresholds": {
+                "excellent": 6,
+                "good": 4,
+                "average": 2,
+                "poor": 1
+            },
+            "description": "Well-structured articles with clear headings are easier to navigate"
+        },
+        "images": {
+            "label": "Images",
+            "weight": 10,
+            "thresholds": {
+                "excellent": 5,
+                "good": 3,
+                "average": 1,
+                "poor": 0
+            },
+            "description": "Visual aids help explain complex topics"
+        },
+        "videos": {
+            "label": "Videos",
+            "weight": 10,
+            "thresholds": {
+                "excellent": 2,
+                "good": 1,
+                "average": 0,
+                "poor": 0
+            },
+            "description": "Video content adds significant value for tutorials and explanations"
+        },
+        "tables": {
+            "label": "Comparison Tables",
+            "weight": 10,
+            "thresholds": {
+                "comparison": "full",
+                "dataTable": 0.6
+            },
+            "description": "Comparison tables (products, features, pricing) get full points; simple data tables get 60%"
+        },
+        "lists": {
+            "label": "Lists (Bullet/Numbered)",
+            "weight": 5,
+            "thresholds": {
+                "hasList": true
+            },
+            "description": "Lists make content scannable and actionable"
+        },
+        "citations": {
+            "label": "Citations/References",
+            "weight": 15,
+            "thresholds": {
+                "hasCitation": true
+            },
+            "description": "Citations indicate research-backed, trustworthy content"
+        },
+        "externalLinks": {
+            "label": "External Links",
+            "weight": 5,
+            "thresholds": {
+                "excellent": 5,
+                "good": 3,
+                "average": 1,
+                "poor": 0
+            },
+            "description": "Links to authoritative sources add credibility"
+        },
+        "authorInfo": {
+            "label": "Author Information",
+            "weight": 10,
+            "thresholds": {
+                "hasAuthor": true
+            },
+            "description": "Clear authorship indicates accountability"
+        },
+        "paragraphStructure": {
+            "label": "Paragraph Structure",
+            "weight": 10,
+            "thresholds": {
+                "excellent": 80,
+                "good": 50,
+                "average": 30,
+                "poor": 20
+            },
+            "description": "Well-sized paragraphs (avg words) improve readability"
+        }
+    },
+    "red_flags": {
+        "thinContent": {
+            "label": "Thin Content Penalty",
+            "enabled": true,
+            "threshold": 300,
+            "penalty": 20,
+            "description": "Deduct points for articles under this word count"
+        },
+        "noAuthor": {
+            "label": "No Author Penalty",
+            "enabled": true,
+            "penalty": 10,
+            "description": "Deduct points when no author is identified"
+        },
+        "noCitations": {
+            "label": "No Citations Penalty",
+            "enabled": true,
+            "penalty": 10,
+            "description": "Deduct points when no citations/references found"
+        },
+        "noImages": {
+            "label": "No Images Penalty",
+            "enabled": true,
+            "penalty": 5,
+            "description": "Deduct points when no images are present"
+        },
+        "poorStructure": {
+            "label": "Poor Structure Penalty",
+            "enabled": true,
+            "threshold": 2,
+            "penalty": 10,
+            "description": "Deduct points when fewer than threshold headings"
+        }
+    },
+    "ai_analysis": {
+        "enabled": true,
+        "weight": 50,
+        "description": "How much weight to give AI analysis vs metrics-based scoring (0-100)"
+    },
+    "product_scoring_weights": {
+        "shippingInfo": {
+            "label": "Shipping Information",
+            "weight": 15,
+            "thresholds": {
+                "excellent": 4,
+                "good": 3,
+                "average": 2,
+                "poor": 1
+            },
+            "description": "Shipping cost, delivery estimate, free shipping, and shipping policy"
+        },
+        "paymentMethods": {
+            "label": "Payment Methods",
+            "weight": 10,
+            "thresholds": {
+                "excellent": 4,
+                "good": 3,
+                "average": 2,
+                "poor": 1
+            },
+            "description": "Accepted payment options (cards, PayPal, BNPL)"
+        },
+        "warrantyInfo": {
+            "label": "Warranty/Guarantee",
+            "weight": 12,
+            "thresholds": {
+                "hasWarranty": true
+            },
+            "description": "Warranty or money-back guarantee displayed"
+        },
+        "returnPolicy": {
+            "label": "Return Policy",
+            "weight": 15,
+            "thresholds": {
+                "hasPolicy": true
+            },
+            "description": "Clear return/refund policy shown"
+        },
+        "productSpecs": {
+            "label": "Product Specifications",
+            "weight": 15,
+            "thresholds": {
+                "excellent": 10,
+                "good": 6,
+                "average": 3,
+                "poor": 1
+            },
+            "description": "Detailed specs (dimensions, weight, materials)"
+        },
+        "productReviews": {
+            "label": "Customer Reviews",
+            "weight": 15,
+            "thresholds": {
+                "excellent": 50,
+                "good": 20,
+                "average": 5,
+                "poor": 1
+            },
+            "description": "Customer reviews and star ratings"
+        },
+        "productImages": {
+            "label": "Product Images",
+            "weight": 10,
+            "thresholds": {
+                "excellent": 5,
+                "good": 3,
+                "average": 2,
+                "poor": 1
+            },
+            "description": "Multiple product images"
+        },
+        "priceTransparency": {
+            "label": "Price Displayed",
+            "weight": 8,
+            "thresholds": {
+                "hasPrice": true
+            },
+            "description": "Clear pricing visible on page"
+        }
+    },
+    "product_red_flags": {
+        "noPrice": {
+            "label": "No Price Displayed",
+            "enabled": true,
+            "penalty": 20,
+            "description": "Product page without visible price"
+        },
+        "noReturnPolicy": {
+            "label": "No Return Policy",
+            "enabled": true,
+            "penalty": 15,
+            "description": "No return/refund policy found"
+        },
+        "noPaymentInfo": {
+            "label": "No Payment Methods Shown",
+            "enabled": true,
+            "penalty": 10,
+            "description": "No accepted payment methods displayed"
+        },
+        "noProductImages": {
+            "label": "No Product Images",
+            "enabled": true,
+            "penalty": 15,
+            "description": "Product page without images"
+        },
+        "noShippingInfo": {
+            "label": "No Shipping Information",
+            "enabled": true,
+            "penalty": 10,
+            "description": "No shipping cost or delivery info shown"
+        }
+    },
+    "whois_scoring": {
+        "publicWhois": {
+            "label": "Public WHOIS Registration",
+            "productWeight": 20,
+            "articleWeight": 10,
+            "description": "Public domain registration indicates transparency and accountability"
+        },
+        "registrationYears": {
+            "label": "Registration Duration",
+            "pointsPerYear": 1,
+            "maxPoints": 10,
+            "description": "Longer registration suggests commitment to the domain"
+        },
+        "domainAge": {
+            "label": "Domain Age Bonus",
+            "thresholds": {
+                "excellent": 10,
+                "good": 5,
+                "average": 2,
+                "poor": 1
+            },
+            "maxPoints": 5,
+            "description": "Older domains are generally more trustworthy"
+        }
+    }
+}

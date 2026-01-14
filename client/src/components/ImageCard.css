@@ -1,0 +1,400 @@
+.image-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.image-card:hover {
+  border-color: rgba(102, 126, 234, 0.3);
+}
+
+.image-card-main {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  cursor: pointer;
+}
+
+.image-preview {
+  flex-shrink: 0;
+  width: 120px;
+  height: 90px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #71717a;
+  font-size: 0.75rem;
+  text-align: center;
+  padding: 0.5rem;
+}
+
+.image-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.image-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.image-filename {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #e4e4e7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.verdict-badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.verdict-stock {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.verdict-custom {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+.verdict-uncertain {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+}
+
+.score-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.score-bar {
+  flex: 1;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.score-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.score-value {
+  font-size: 1rem;
+  font-weight: 700;
+  min-width: 45px;
+  text-align: right;
+}
+
+.score-label {
+  font-size: 0.75rem;
+  color: #71717a;
+  margin-top: 0.25rem;
+}
+
+.image-summary {
+  font-size: 0.8rem;
+  color: #a1a1aa;
+  margin-top: 0.5rem;
+  line-height: 1.4;
+}
+
+.image-error {
+  color: #ef4444;
+  font-size: 0.85rem;
+}
+
+.expand-btn {
+  margin-top: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 4px;
+  color: #a1a1aa;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.expand-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #e4e4e7;
+}
+
+/* Expanded Details */
+.image-details {
+  padding: 0 1rem 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.detail-section {
+  margin-top: 1rem;
+}
+
+.detail-section h5 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #667eea;
+  margin-bottom: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.characteristics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.char-badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  text-transform: capitalize;
+}
+
+.char-true {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+.char-false {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+
+.indicators {
+  font-size: 0.8rem;
+}
+
+.indicators strong {
+  color: #a1a1aa;
+}
+
+.indicators ul {
+  margin: 0.5rem 0 0 1.25rem;
+  color: #e4e4e7;
+}
+
+.indicators li {
+  margin-bottom: 0.25rem;
+}
+
+.reasoning {
+  font-size: 0.8rem;
+}
+
+.reasoning strong {
+  color: #a1a1aa;
+}
+
+.reasoning p {
+  margin-top: 0.25rem;
+  color: #e4e4e7;
+  line-height: 1.5;
+}
+
+.provider-scores {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.8rem;
+  color: #a1a1aa;
+}
+
+/* EXIF Section */
+.exif-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.exif-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.exif-label {
+  font-size: 0.7rem;
+  color: #71717a;
+  text-transform: uppercase;
+}
+
+.exif-value {
+  font-size: 0.85rem;
+  color: #e4e4e7;
+}
+
+.exif-indicators {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+}
+
+.exif-indicators strong {
+  color: #a1a1aa;
+}
+
+.exif-indicators ul {
+  margin: 0.5rem 0 0 1.25rem;
+  color: #e4e4e7;
+}
+
+.confidence-high {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.confidence-medium {
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+.confidence-low {
+  color: #a1a1aa;
+  font-weight: 600;
+}
+
+/* Breakdown Section */
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.breakdown-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.breakdown-label {
+  font-size: 0.7rem;
+  color: #71717a;
+  text-transform: uppercase;
+}
+
+.breakdown-value {
+  font-size: 0.85rem;
+  color: #e4e4e7;
+}
+
+/* Filename Analysis */
+.filename-analysis {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+}
+
+.filename-analysis strong {
+  color: #a1a1aa;
+  font-size: 0.8rem;
+}
+
+.filename-full {
+  font-family: monospace;
+  font-size: 0.75rem;
+  color: #e4e4e7;
+  word-break: break-all;
+  margin: 0.5rem 0;
+}
+
+.indicator-badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  margin-right: 0.5rem;
+}
+
+.indicator-badge.stock {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.indicator-badge.neutral {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+}
+
+/* EXIF Status */
+.exif-status {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.exif-badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.exif-badge.has-exif {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+.exif-badge.no-exif {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+}
+
+.exif-note {
+  font-size: 0.75rem;
+  color: #71717a;
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+@media (max-width: 600px) {
+  .image-card-main {
+    flex-direction: column;
+  }
+
+  .image-preview {
+    width: 100%;
+    height: 150px;
+  }
+}

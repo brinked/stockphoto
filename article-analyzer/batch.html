@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batch URL Auditor - Product Detection Testing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            font-size: 1rem;
+        }
+
+        .back-link {
+            color: #3b82f6;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        .back-link:hover {
+            color: #60a5fa;
+        }
+
+        /* Layout Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 1000px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card h2 {
+            color: #e94560;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h3 {
+            color: #e94560;
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        /* URL Input Section */
+        .url-textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+
+        .url-textarea:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+
+        .url-textarea::placeholder {
+            color: #666;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #a0a0a0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+
+        .btn-success {
+            background: linear-gradient(90deg, #10b981, #34d399);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: linear-gradient(90deg, #ef4444, #f87171);
+            color: #fff;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #a0a0a0;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .stat-box.pending .stat-value { color: #fbbf24; }
+        .stat-box.processing .stat-value { color: #3b82f6; }
+        .stat-box.completed .stat-value { color: #10b981; }
+        .stat-box.failed .stat-value { color: #ef4444; }
+
+        /* Progress Section */
+        .progress-section {
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            border-radius: 5px;
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        .progress-text {
+            color: #a0a0a0;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Queue Settings */
+        .settings-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .settings-row label {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+        }
+
+        .settings-row input[type="number"] {
+            width: 80px;
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 0.9rem;
+        }
+
+        /* Results Section */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            background: transparent;
+            color: #a0a0a0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #e94560;
+            border-color: #e94560;
+            color: #fff;
+        }
+
+        .filter-btn:hover:not(.active) {
+            border-color: #e94560;
+            color: #e94560;
+        }
+
+        .search-input {
+            padding: 10px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 0.9rem;
+            width: 250px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+
+        /* Results Table */
+        .results-table-wrapper {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .results-table th {
+            background: rgba(0, 0, 0, 0.3);
+            color: #a0a0a0;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+        }
+
+        .results-table th:hover {
+            color: #e94560;
+        }
+
+        .results-table tbody tr {
+            transition: background 0.3s;
+        }
+
+        .results-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .domain-cell {
+            font-weight: 500;
+            color: #3b82f6;
+        }
+
+        .domain-cell a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .domain-cell a:hover {
+            text-decoration: underline;
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .badge-warning {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .badge-info {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        /* Product URLs Column */
+        .product-urls {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .product-url {
+            display: block;
+            color: #10b981;
+            text-decoration: none;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 300px;
+        }
+
+        .product-url:hover {
+            text-decoration: underline;
+            color: #34d399;
+        }
+
+        .no-products {
+            color: #ef4444;
+            font-style: italic;
+        }
+
+        /* Score Cell */
+        .score-cell {
+            font-weight: bold;
+        }
+
+        .score-high { color: #10b981; }
+        .score-medium { color: #fbbf24; }
+        .score-low { color: #ef4444; }
+
+        /* Detection Stats */
+        .detection-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .detection-stat {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .detection-stat .value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .detection-stat .label {
+            font-size: 0.85rem;
+            color: #a0a0a0;
+            margin-top: 5px;
+        }
+
+        .detection-stat.success .value { color: #10b981; }
+        .detection-stat.warning .value { color: #fbbf24; }
+        .detection-stat.danger .value { color: #ef4444; }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #a0a0a0;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            opacity: 0.3;
+            margin-bottom: 20px;
+        }
+
+        /* Processing Animation */
+        .processing-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .processing-indicator .dot {
+            width: 8px;
+            height: 8px;
+            background: #3b82f6;
+            border-radius: 50%;
+            animation: pulse 1s infinite;
+        }
+
+        .processing-indicator .dot:nth-child(2) { animation-delay: 0.2s; }
+        .processing-indicator .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Action Icons */
+        .action-btn {
+            background: none;
+            border: none;
+            color: #a0a0a0;
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.3s;
+        }
+
+        .action-btn:hover {
+            color: #e94560;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            background: transparent;
+            color: #a0a0a0;
+            cursor: pointer;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            border-color: #e94560;
+            color: #e94560;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .pagination .page-info {
+            display: flex;
+            align-items: center;
+            color: #a0a0a0;
+            font-size: 0.9rem;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            background: #10b981;
+            color: #fff;
+            font-weight: 500;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.error {
+            background: #ef4444;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #1a1a2e;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal h3 {
+            color: #e94560;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            float: right;
+            background: none;
+            border: none;
+            color: #a0a0a0;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .detail-label {
+            color: #a0a0a0;
+        }
+
+        .detail-value {
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+            </svg>
+            Back to Analyzer
+        </a>
+
+        <header>
+            <h1>Batch URL Auditor</h1>
+            <p class="subtitle">Test product detection across multiple e-commerce websites</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Left Column: Input & Queue -->
+            <div class="left-column">
+                <!-- URL Input -->
+                <div class="card" style="margin-bottom: 20px;">
+                    <h2>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                        </svg>
+                        Add URLs
+                    </h2>
+                    <textarea
+                        class="url-textarea"
+                        id="urlInput"
+                        placeholder="Paste URLs here (one per line)&#10;&#10;Example:&#10;https://www.example-store.com&#10;https://www.another-shop.com&#10;amazon.com&#10;ebay.com"
+                    ></textarea>
+                    <div class="button-row">
+                        <button class="btn btn-primary" id="addUrlsBtn" onclick="addUrls()">
+                            Add to Queue
+                        </button>
+                        <button class="btn btn-secondary" onclick="document.getElementById('urlInput').value = ''">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Queue Status -->
+                <div class="card" style="margin-bottom: 20px;">
+                    <h2>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9h-4v4h-2v-4H9V9h4V5h2v4h4v2z"/>
+                        </svg>
+                        Queue Status
+                    </h2>
+                    <div class="stats-grid">
+                        <div class="stat-box pending">
+                            <div class="stat-value" id="pendingCount">0</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                        <div class="stat-box processing">
+                            <div class="stat-value" id="processingCount">0</div>
+                            <div class="stat-label">Processing</div>
+                        </div>
+                        <div class="stat-box completed">
+                            <div class="stat-value" id="completedCount">0</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                        <div class="stat-box failed">
+                            <div class="stat-value" id="failedCount">0</div>
+                            <div class="stat-label">Failed</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-section" id="progressSection" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span id="progressText">Processing...</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="settings-row">
+                        <label>Concurrent:</label>
+                        <input type="number" id="batchSize" value="1" min="1" max="5">
+                        <label>Max Retries:</label>
+                        <input type="number" id="maxRetries" value="3" min="1" max="5">
+                    </div>
+
+                    <div class="button-row">
+                        <button class="btn btn-success" id="startBtn" onclick="startProcessing()">
+                            Start Processing
+                        </button>
+                        <button class="btn btn-secondary" id="stopBtn" onclick="stopProcessing()" style="display: none;">
+                            Stop
+                        </button>
+                        <button class="btn btn-secondary" onclick="retryFailed()">
+                            Retry Failed
+                        </button>
+                        <button class="btn btn-secondary" onclick="showErrors()">
+                            View Errors
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearCompleted()">
+                            Clear Completed
+                        </button>
+                        <button class="btn btn-danger" onclick="clearQueue()">
+                            Clear All
+                        </button>
+                    </div>
+
+                    <!-- Error Display -->
+                    <div id="errorDisplay" style="display: none; margin-top: 15px; max-height: 200px; overflow-y: auto;">
+                        <h4 style="color: #ef4444; margin-bottom: 10px;">Recent Errors:</h4>
+                        <div id="errorList" style="font-size: 0.8rem; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px;"></div>
+                    </div>
+                </div>
+
+                <!-- Detection Summary -->
+                <div class="card">
+                    <h2>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                        </svg>
+                        Detection Summary
+                    </h2>
+                    <div class="detection-stats">
+                        <div class="detection-stat success">
+                            <div class="value" id="detectionSuccessRate">0%</div>
+                            <div class="label">Detection Rate</div>
+                        </div>
+                        <div class="detection-stat success">
+                            <div class="value" id="productsDetected">0</div>
+                            <div class="label">Total Products</div>
+                        </div>
+                        <div class="detection-stat danger">
+                            <div class="value" id="productsFailed">0</div>
+                            <div class="label">Sites w/o Products</div>
+                        </div>
+                    </div>
+                    <div class="button-row">
+                        <button class="btn btn-secondary" onclick="exportResults('json')">
+                            Export JSON
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportResults('csv')">
+                            Export CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Results -->
+            <div class="right-column">
+                <div class="card">
+                    <div class="results-header">
+                        <h2 style="margin-bottom: 0;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                            </svg>
+                            Results
+                            <span id="resultsCount" style="font-size: 0.9rem; color: #a0a0a0; font-weight: normal; margin-left: 10px;">(0)</span>
+                        </h2>
+                        <input
+                            type="text"
+                            class="search-input"
+                            id="searchInput"
+                            placeholder="Search by domain..."
+                            oninput="debounceSearch()"
+                        >
+                    </div>
+
+                    <div class="filter-row">
+                        <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">All</button>
+                        <button class="filter-btn" data-filter="ecommerce" onclick="setFilter('ecommerce')">E-commerce</button>
+                        <button class="filter-btn" data-filter="products_found" onclick="setFilter('products_found')">Products Found</button>
+                        <button class="filter-btn" data-filter="products_not_found" onclick="setFilter('products_not_found')">No Products</button>
+                    </div>
+
+                    <div class="results-table-wrapper">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th onclick="setSort('domain')">Domain</th>
+                                    <th onclick="setSort('is_ecommerce')">Type</th>
+                                    <th onclick="setSort('products_found')">Products</th>
+                                    <th>Sample Product URLs</th>
+                                    <th onclick="setSort('overall_score')">Score</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsBody">
+                                <!-- Results populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="empty-state" id="emptyState">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                        </svg>
+                        <p>No results yet. Add URLs and start processing to see results here.</p>
+                    </div>
+
+                    <div class="pagination" id="pagination" style="display: none;">
+                        <button id="prevBtn" onclick="prevPage()">Previous</button>
+                        <span class="page-info" id="pageInfo">Page 1</span>
+                        <button id="nextBtn" onclick="nextPage()">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <h3>Audit Details</h3>
+            <div id="modalContent">
+                <!-- Detail content -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let isProcessing = false;
+        let processingInterval = null;
+        let currentFilter = 'all';
+        let currentSort = 'created_at';
+        let currentSortDir = 'DESC';
+        let currentPage = 0;
+        let resultsPerPage = 25;
+        let searchTimeout = null;
+
+        const API_URL = 'api/batch.php';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshStats();
+            loadResults();
+        });
+
+        // Add URLs to queue
+        async function addUrls() {
+            const textarea = document.getElementById('urlInput');
+            const text = textarea.value.trim();
+
+            if (!text) {
+                showToast('Please enter at least one URL', true);
+                return;
+            }
+
+            const urls = text.split('\n').filter(url => url.trim());
+
+            if (urls.length === 0) {
+                showToast('Please enter at least one URL', true);
+                return;
+            }
+
+            const btn = document.getElementById('addUrlsBtn');
+            btn.disabled = true;
+            btn.textContent = 'Adding...';
+
+            try {
+                const response = await fetch(`${API_URL}?action=add_urls`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ urls })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showToast(data.error, true);
+                } else {
+                    let message = `Added ${data.added} URLs`;
+                    if (data.duplicates > 0) message += `, ${data.duplicates} duplicates skipped`;
+                    if (data.invalid > 0) message += `, ${data.invalid} invalid`;
+                    showToast(message);
+                    textarea.value = '';
+                    refreshStats();
+                }
+            } catch (error) {
+                showToast('Failed to add URLs: ' + error.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Add to Queue';
+            }
+        }
+
+        // Start processing queue
+        async function startProcessing() {
+            if (isProcessing) return;
+
+            isProcessing = true;
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('stopBtn').style.display = 'inline-block';
+            document.getElementById('progressSection').style.display = 'block';
+
+            processNext();
+        }
+
+        // Process next batch
+        async function processNext() {
+            if (!isProcessing) return;
+
+            const batchSize = parseInt(document.getElementById('batchSize').value) || 1;
+            const maxRetries = parseInt(document.getElementById('maxRetries').value) || 3;
+
+            try {
+                const response = await fetch(`${API_URL}?action=process`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ batch_size: batchSize, max_retries: maxRetries })
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'empty') {
+                    stopProcessing();
+                    showToast('Queue processing complete!');
+                } else if (data.status === 'processed') {
+                    refreshStats();
+                    loadResults();
+
+                    // Update progress
+                    const counts = data.counts;
+                    const total = counts.completed + counts.failed + counts.pending + counts.processing;
+                    const done = counts.completed + counts.failed;
+                    const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+                    document.getElementById('progressFill').style.width = percent + '%';
+                    document.getElementById('progressPercent').textContent = percent + '%';
+                    document.getElementById('progressText').textContent =
+                        `Processed ${done} of ${total} URLs`;
+
+                    // Continue if there are more
+                    if (counts.pending > 0 && isProcessing) {
+                        setTimeout(processNext, 1000); // Small delay between batches
+                    } else {
+                        stopProcessing();
+                        showToast('Queue processing complete!');
+                    }
+                } else if (data.status === 'busy') {
+                    // Wait and try again
+                    setTimeout(processNext, 2000);
+                }
+            } catch (error) {
+                console.error('Processing error:', error);
+                setTimeout(processNext, 3000); // Retry on error
+            }
+        }
+
+        // Stop processing
+        function stopProcessing() {
+            isProcessing = false;
+            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('stopBtn').style.display = 'none';
+        }
+
+        // Refresh stats
+        async function refreshStats() {
+            try {
+                const response = await fetch(`${API_URL}?action=get_stats`);
+                const data = await response.json();
+
+                // Queue stats
+                document.getElementById('pendingCount').textContent = data.queue.pending || 0;
+                document.getElementById('processingCount').textContent = data.queue.processing || 0;
+                document.getElementById('completedCount').textContent = data.queue.completed || 0;
+                document.getElementById('failedCount').textContent = data.queue.failed || 0;
+
+                // Detection stats
+                document.getElementById('detectionSuccessRate').textContent =
+                    (data.results.product_detection_rate || 0) + '%';
+                document.getElementById('productsDetected').textContent =
+                    data.results.total_products_found || 0;
+                document.getElementById('productsFailed').textContent =
+                    data.results.sites_without_products || data.results.products_not_detected || 0;
+
+            } catch (error) {
+                console.error('Failed to refresh stats:', error);
+            }
+        }
+
+        // Load results
+        async function loadResults() {
+            const search = document.getElementById('searchInput').value;
+
+            try {
+                const params = new URLSearchParams({
+                    action: 'get_results',
+                    filter: currentFilter,
+                    sort: currentSort,
+                    dir: currentSortDir,
+                    limit: resultsPerPage,
+                    offset: currentPage * resultsPerPage,
+                    search: search
+                });
+
+                const response = await fetch(`${API_URL}?${params}`);
+                const data = await response.json();
+
+                renderResults(data.items);
+                updatePagination(data.total);
+
+            } catch (error) {
+                console.error('Failed to load results:', error);
+            }
+        }
+
+        // Render results table
+        function renderResults(items) {
+            const tbody = document.getElementById('resultsBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (!items || items.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+
+            tbody.innerHTML = items.map(item => {
+                const isEcommerce = item.is_ecommerce == 1;
+                const hasProducts = item.product_detection_success == 1;
+                const sampleUrls = item.sample_product_urls || [];
+
+                // Score color
+                const score = item.overall_score || 0;
+                let scoreClass = 'score-low';
+                if (score >= 70) scoreClass = 'score-high';
+                else if (score >= 40) scoreClass = 'score-medium';
+
+                return `
+                    <tr>
+                        <td class="domain-cell">
+                            <a href="${item.url}" target="_blank">${item.domain}</a>
+                        </td>
+                        <td>
+                            ${isEcommerce
+                                ? '<span class="badge badge-info">E-commerce</span>'
+                                : '<span class="badge badge-warning">Other</span>'}
+                        </td>
+                        <td>
+                            ${isEcommerce
+                                ? (hasProducts
+                                    ? `<span class="badge badge-success">${item.products_found} found</span>`
+                                    : '<span class="badge badge-danger">None found</span>')
+                                : '<span style="color: #666;">N/A</span>'}
+                        </td>
+                        <td class="product-urls">
+                            ${sampleUrls.length > 0
+                                ? sampleUrls.map(url =>
+                                    `<a href="${url}" target="_blank" class="product-url" title="${url}">${truncateUrl(url)}</a>`
+                                ).join('')
+                                : (isEcommerce ? '<span class="no-products">No products detected</span>' : '-')}
+                        </td>
+                        <td class="score-cell ${scoreClass}">${Math.round(score)}</td>
+                        <td>
+                            <button class="action-btn" onclick="viewDetails(${item.id})" title="View Details">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                                </svg>
+                            </button>
+                            <button class="action-btn" onclick="deleteResult(${item.id})" title="Delete">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Truncate URL for display
+        function truncateUrl(url) {
+            try {
+                const parsed = new URL(url);
+                let path = parsed.pathname;
+                if (path.length > 40) {
+                    path = '...' + path.slice(-37);
+                }
+                return path;
+            } catch {
+                return url.slice(0, 40) + '...';
+            }
+        }
+
+        // Update pagination
+        function updatePagination(total) {
+            const pagination = document.getElementById('pagination');
+            const pageInfo = document.getElementById('pageInfo');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const resultsCount = document.getElementById('resultsCount');
+
+            resultsCount.textContent = `(${total})`;
+
+            if (total <= resultsPerPage) {
+                pagination.style.display = 'none';
+                return;
+            }
+
+            pagination.style.display = 'flex';
+            const totalPages = Math.ceil(total / resultsPerPage);
+            pageInfo.textContent = `Page ${currentPage + 1} of ${totalPages}`;
+
+            prevBtn.disabled = currentPage === 0;
+            nextBtn.disabled = currentPage >= totalPages - 1;
+        }
+
+        // Pagination
+        function prevPage() {
+            if (currentPage > 0) {
+                currentPage--;
+                loadResults();
+            }
+        }
+
+        function nextPage() {
+            currentPage++;
+            loadResults();
+        }
+
+        // Set filter
+        function setFilter(filter) {
+            currentFilter = filter;
+            currentPage = 0;
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === filter);
+            });
+
+            loadResults();
+        }
+
+        // Set sort
+        function setSort(column) {
+            if (currentSort === column) {
+                currentSortDir = currentSortDir === 'ASC' ? 'DESC' : 'ASC';
+            } else {
+                currentSort = column;
+                currentSortDir = 'DESC';
+            }
+            loadResults();
+        }
+
+        // Debounced search
+        function debounceSearch() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                currentPage = 0;
+                loadResults();
+            }, 300);
+        }
+
+        // View details
+        async function viewDetails(id) {
+            // For now, just show basic info - could be expanded
+            showToast('Detail view coming soon');
+        }
+
+        // Delete result
+        async function deleteResult(id) {
+            if (!confirm('Delete this result?')) return;
+
+            try {
+                await fetch(`${API_URL}?action=delete_result&id=${id}`);
+                loadResults();
+                refreshStats();
+                showToast('Result deleted');
+            } catch (error) {
+                showToast('Failed to delete', true);
+            }
+        }
+
+        // Retry failed
+        async function retryFailed() {
+            try {
+                const response = await fetch(`${API_URL}?action=retry_failed`);
+                const data = await response.json();
+                refreshStats();
+                showToast(data.message || 'Failed URLs queued for retry');
+            } catch (error) {
+                showToast('Failed to retry', true);
+            }
+        }
+
+        // Clear completed items from queue
+        async function clearCompleted() {
+            try {
+                await fetch(`${API_URL}?action=clear_queue&status=completed`);
+                refreshStats();
+                showToast('Completed items cleared');
+            } catch (error) {
+                showToast('Failed to clear completed', true);
+            }
+        }
+
+        // Clear all queue items
+        async function clearQueue() {
+            if (!confirm('Clear ALL items from the queue (pending, failed, and completed)?')) return;
+
+            try {
+                await fetch(`${API_URL}?action=clear_queue&status=all`);
+                refreshStats();
+                showToast('Queue cleared');
+            } catch (error) {
+                showToast('Failed to clear queue', true);
+            }
+        }
+
+        // Export results
+        function exportResults(format) {
+            window.open(`${API_URL}?action=export_results&format=${format}`, '_blank');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        // Show errors from failed queue items
+        async function showErrors() {
+            const errorDisplay = document.getElementById('errorDisplay');
+            const errorList = document.getElementById('errorList');
+
+            if (errorDisplay.style.display === 'block') {
+                errorDisplay.style.display = 'none';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}?action=get_errors`);
+                const data = await response.json();
+
+                if (!data.errors || data.errors.length === 0) {
+                    errorList.innerHTML = '<p style="color: #a0a0a0;">No errors recorded.</p>';
+                } else {
+                    errorList.innerHTML = data.errors.map(err => `
+                        <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <div style="color: #3b82f6; margin-bottom: 5px;">${err.url}</div>
+                            <div style="color: #ef4444;">${err.error_message || 'Unknown error'}</div>
+                            <div style="color: #666; font-size: 0.7rem; margin-top: 3px;">Retries: ${err.retry_count}</div>
+                        </div>
+                    `).join('');
+                }
+
+                errorDisplay.style.display = 'block';
+            } catch (error) {
+                showToast('Failed to load errors: ' + error.message, true);
+            }
+        }
+
+        // Toast notification
+        function showToast(message, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast' + (isError ? ' error' : '');
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

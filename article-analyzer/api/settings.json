@@ -1,0 +1,947 @@
+{
+    "website_types": {
+        "local_business": {
+            "label": "Local Business",
+            "description": "Service providers like plumbers, electricians, contractors",
+            "enabled": true,
+            "detection_signals": {
+                "schema_types": ["LocalBusiness", "ProfessionalService", "HomeAndConstructionBusiness", "Plumber", "Electrician", "HVAC", "Contractor", "Locksmith", "Roofing", "Landscaping", "AutoRepair", "LegalService", "Dentist", "Physician", "RealEstateAgent"],
+                "url_patterns": ["/services", "/our-services", "/areas-we-serve", "/service-area", "/what-we-do"],
+                "content_keywords": ["licensed", "insured", "bonded", "years of experience", "free estimate", "free quote", "service area", "serving", "call us today", "emergency service", "24/7", "same day service", "locally owned", "family owned", "veteran owned"]
+            }
+        },
+        "ecommerce": {
+            "label": "E-commerce/Store",
+            "description": "Online stores with product pages",
+            "enabled": true,
+            "detection_signals": {
+                "schema_types": ["Product", "Offer", "ShoppingCart", "Order", "ItemList"],
+                "url_patterns": ["/shop", "/store", "/products", "/cart", "/checkout", "/collections", "/catalog"],
+                "content_keywords": ["add to cart", "buy now", "checkout", "shipping", "free shipping", "in stock", "out of stock", "add to bag", "add to basket", "shop now", "order now"]
+            }
+        },
+        "blog_content": {
+            "label": "Blog/Content",
+            "description": "Articles, blog posts, content sites",
+            "enabled": true,
+            "detection_signals": {
+                "schema_types": ["Article", "BlogPosting", "NewsArticle", "WebPage", "Blog"],
+                "url_patterns": ["/blog", "/articles", "/posts", "/news", "/magazine", "/stories", "/insights"],
+                "content_keywords": ["posted by", "written by", "author", "read more", "comments", "share this", "published on", "updated on", "read time", "min read"]
+            }
+        }
+    },
+    "required_pages": {
+        "ecommerce": {
+            "about_us": { "required": true, "severity": "moderate" },
+            "contact_us": { "required": true, "severity": "critical" },
+            "terms_of_service": { "required": true, "severity": "critical" },
+            "privacy_policy": { "required": true, "severity": "critical" },
+            "cookie_policy": { "required": true, "severity": "urgent" },
+            "shipping_policy": { "required": true, "severity": "critical" },
+            "refund_policy": { "required": true, "severity": "critical" }
+        },
+        "blog_content": {
+            "about_us": { "required": true, "severity": "moderate" },
+            "contact_us": { "required": true, "severity": "urgent" },
+            "terms_of_service": { "required": true, "severity": "moderate" },
+            "privacy_policy": { "required": true, "severity": "critical" },
+            "cookie_policy": { "required": true, "severity": "moderate" },
+            "editorial_policy": { "required": false, "severity": "low" }
+        },
+        "local_business": {
+            "about_us": { "required": true, "severity": "urgent" },
+            "contact_us": { "required": true, "severity": "critical" },
+            "terms_of_service": { "required": true, "severity": "moderate" },
+            "privacy_policy": { "required": true, "severity": "moderate" },
+            "services": { "required": true, "severity": "critical" },
+            "portfolio": { "required": false, "severity": "low" }
+        }
+    },
+    "homepage_factors": {
+        "local_business": {
+            "phone_number": {
+                "label": "Phone Number",
+                "severity": "critical",
+                "weight": 15,
+                "detection": {
+                    "patterns": ["\\(\\d{3}\\)\\s*\\d{3}[-.]?\\d{4}", "\\d{3}[-.]\\d{3}[-.]\\d{4}", "\\d{3}\\s\\d{3}\\s\\d{4}", "1[-.]?\\d{3}[-.]?\\d{3}[-.]?\\d{4}"],
+                    "selectors": ["a[href^='tel:']", "[class*='phone']", "[class*='telephone']", "[id*='phone']", ".phone-number", ".tel"],
+                    "keywords": ["call us", "phone", "telephone", "call now", "give us a call"]
+                }
+            },
+            "address": {
+                "label": "Physical Address",
+                "severity": "critical",
+                "weight": 15,
+                "detection": {
+                    "patterns": ["\\d{1,5}\\s+(?:[NSEW]\\.?\\s+)?[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*\\s+(?:Street|Avenue|Road|Boulevard|Drive|Lane|Way|Court|Place|Circle|Highway|Parkway)(?:\\s*,|\\s+(?:Suite|Ste|Apt|Unit|#)|\\s*$)", "\\d{1,5}\\s+(?:[NSEW]\\.?\\s+)?[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*\\s+(?:St|Ave|Rd|Blvd|Dr|Ln|Ct|Pl|Cir|Hwy|Pkwy)\\.(?:\\s*,|\\s+(?:Suite|Ste|Apt|Unit|#)|\\s|$)", "[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*,\\s*[A-Z]{2}\\s+\\d{5}(?:-\\d{4})?"],
+                    "selectors": ["[itemtype*='PostalAddress']", "[itemprop='streetAddress']", "[itemprop='address']", "address", "[class*='street-address']", "[class*='postal-address']", "[class*='address']"],
+                    "keywords": ["our location", "visit us", "find us", "located at", "headquarters", "mailing address", "street address"]
+                }
+            },
+            "reviews_testimonials": {
+                "label": "Reviews/Testimonials",
+                "severity": "urgent",
+                "weight": 10,
+                "detection": {
+                    "patterns": ["\\d+\\s*stars?", "\\d+\\.\\d+\\s*/\\s*5", "\\d+\\s+reviews?", "rated\\s+\\d"],
+                    "selectors": ["[class*='review']", "[class*='testimonial']", "[itemtype*='Review']", ".reviews", ".testimonials", "[class*='rating']", ".stars"],
+                    "keywords": ["reviews", "testimonials", "what our customers say", "customer feedback", "client testimonials", "see what others say", "google reviews", "yelp"]
+                }
+            },
+            "services_list": {
+                "label": "List of Services",
+                "severity": "critical",
+                "weight": 15,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["[class*='service']", "[id*='service']", ".services-list", ".our-services", "[class*='offerings']"],
+                    "keywords": ["our services", "services we offer", "what we do", "how we can help", "our specialties", "areas of expertise"]
+                }
+            },
+            "business_hours": {
+                "label": "Business Hours",
+                "severity": "urgent",
+                "weight": 8,
+                "detection": {
+                    "patterns": ["(mon|tue|wed|thu|fri|sat|sun)[a-z]*\\s*[-:]\\s*\\d+", "\\d+\\s*(am|pm)\\s*[-to]+\\s*\\d+\\s*(am|pm)", "(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\s*[-:]"],
+                    "selectors": ["[itemtype*='OpeningHoursSpecification']", "[class*='hours']", "[class*='schedule']", ".business-hours", ".opening-hours"],
+                    "keywords": ["business hours", "open hours", "hours of operation", "we are open", "opening times", "office hours"]
+                }
+            },
+            "service_locations": {
+                "label": "Service Locations/Areas",
+                "severity": "moderate",
+                "weight": 8,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["[class*='service-area']", "[class*='locations']", "[class*='coverage']", ".areas-served"],
+                    "keywords": ["areas we serve", "service area", "serving", "locations", "coverage area", "we serve", "service locations", "proudly serving"]
+                }
+            },
+            "email_contact_form": {
+                "label": "Email or Contact Form",
+                "severity": "urgent",
+                "weight": 10,
+                "detection": {
+                    "patterns": ["[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"],
+                    "selectors": ["a[href^='mailto:']", "form[class*='contact']", "form[id*='contact']", "form[action*='contact']", ".contact-form", "#contact-form"],
+                    "keywords": ["email us", "send us a message", "get in touch", "contact form"]
+                }
+            },
+            "videos": {
+                "label": "Videos",
+                "severity": "low",
+                "weight": 5,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["video", "iframe[src*='youtube']", "iframe[src*='vimeo']", "iframe[src*='wistia']", "[class*='video-embed']"],
+                    "keywords": ["watch video", "see how", "video tour"]
+                }
+            },
+            "license_number": {
+                "label": "License/Contractor ID",
+                "severity": "urgent",
+                "weight": 10,
+                "detection": {
+                    "patterns": ["license\\s*#?:?\\s*[A-Z0-9-]+", "contractor\\s*#?:?\\s*[A-Z0-9-]+", "lic\\.?\\s*#?:?\\s*[A-Z0-9-]+", "license\\s*number:?\\s*[A-Z0-9-]+", "#?[A-Z]{2,3}[-]?\\d{5,}"],
+                    "selectors": ["[class*='license']", "[class*='certification']", "[class*='credential']"],
+                    "keywords": ["licensed", "license number", "contractor license", "licensed and insured", "state license", "bonded and licensed", "certification"]
+                }
+            },
+            "bbb_accredited": {
+                "label": "BBB Accredited",
+                "severity": "moderate",
+                "weight": 5,
+                "detection": {
+                    "patterns": ["BBB\\s*(A\\+?|accredited)", "better\\s*business\\s*bureau"],
+                    "selectors": ["img[src*='bbb']", "a[href*='bbb.org']", "[class*='bbb']", "img[alt*='BBB']", "img[alt*='Better Business Bureau']"],
+                    "keywords": ["bbb", "better business bureau", "accredited", "bbb accredited", "a+ rating"]
+                }
+            }
+        },
+        "local_business_contact_page": {
+            "phone_number": {
+                "label": "Phone Number",
+                "severity": "critical",
+                "weight": 20,
+                "detection": {
+                    "patterns": ["\\(\\d{3}\\)\\s*\\d{3}[-.]?\\d{4}", "\\d{3}[-.]\\d{3}[-.]\\d{4}"],
+                    "selectors": ["a[href^='tel:']", "[class*='phone']"],
+                    "keywords": ["phone", "call"]
+                }
+            },
+            "physical_address": {
+                "label": "Physical Address",
+                "severity": "critical",
+                "weight": 20,
+                "detection": {
+                    "patterns": ["\\d{1,5}\\s+(?:[NSEW]\\.?\\s+)?[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*\\s+(?:Street|Avenue|Road|Boulevard|Drive|Lane|Way|Court|Place|Circle|Highway|Parkway)(?:\\s*,|\\s+(?:Suite|Ste|Apt|Unit|#)|\\s*$)", "\\d{1,5}\\s+(?:[NSEW]\\.?\\s+)?[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*\\s+(?:St|Ave|Rd|Blvd|Dr|Ln|Ct|Pl|Cir|Hwy|Pkwy)\\.(?:\\s*,|\\s+(?:Suite|Ste|Apt|Unit|#)|\\s|$)", "[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*,\\s*[A-Z]{2}\\s+\\d{5}(?:-\\d{4})?"],
+                    "selectors": ["[itemtype*='PostalAddress']", "[itemprop='streetAddress']", "[itemprop='address']", "address", "[class*='street-address']", "[class*='address']"],
+                    "keywords": ["address", "location", "visit us", "mailing address"]
+                }
+            },
+            "email": {
+                "label": "Email Address",
+                "severity": "urgent",
+                "weight": 15,
+                "detection": {
+                    "patterns": ["[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"],
+                    "selectors": ["a[href^='mailto:']"],
+                    "keywords": ["email"]
+                }
+            },
+            "contact_form": {
+                "label": "Contact Form",
+                "severity": "urgent",
+                "weight": 15,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["form[class*='contact']", "form[id*='contact']", "form", ".wpcf7", ".contact-form"],
+                    "keywords": ["send message", "submit", "get in touch"]
+                }
+            },
+            "social_media_links": {
+                "label": "Social Media Links",
+                "severity": "moderate",
+                "weight": 10,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["a[href*='facebook.com']", "a[href*='twitter.com']", "a[href*='instagram.com']", "a[href*='linkedin.com']", "a[href*='youtube.com']", "a[href*='x.com']", "[class*='social']"],
+                    "keywords": ["follow us", "connect with us", "social media"]
+                }
+            }
+        },
+        "ecommerce": {
+            "phone_number": {
+                "label": "Phone Number",
+                "severity": "urgent",
+                "weight": 12,
+                "detection": {
+                    "patterns": ["\\(\\d{3}\\)\\s*\\d{3}[-.]?\\d{4}", "\\d{3}[-.]\\d{3}[-.]\\d{4}"],
+                    "selectors": ["a[href^='tel:']", "[class*='phone']"],
+                    "keywords": ["call us", "phone", "customer service"]
+                }
+            },
+            "address": {
+                "label": "Business Address",
+                "severity": "moderate",
+                "weight": 8,
+                "detection": {
+                    "patterns": ["\\d{1,5}\\s+(?:[NSEW]\\.?\\s+)?[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*\\s+(?:Street|Avenue|Road|Boulevard|Drive|Lane|Way|Court|Place|Circle|Highway|Parkway)(?:\\s*,|\\s+(?:Suite|Ste|Apt|Unit|#)|\\s*$)", "\\d{1,5}\\s+(?:[NSEW]\\.?\\s+)?[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*\\s+(?:St|Ave|Rd|Blvd|Dr|Ln|Ct|Pl|Cir|Hwy|Pkwy)\\.(?:\\s*,|\\s+(?:Suite|Ste|Apt|Unit|#)|\\s|$)", "[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*,\\s*[A-Z]{2}\\s+\\d{5}(?:-\\d{4})?"],
+                    "selectors": ["[itemtype*='PostalAddress']", "[itemprop='streetAddress']", "address", "[class*='street-address']", "[class*='address']"],
+                    "keywords": ["headquarters", "location", "address", "corporate office"]
+                }
+            },
+            "reviews_testimonials": {
+                "label": "Reviews/Testimonials",
+                "severity": "urgent",
+                "weight": 12,
+                "detection": {
+                    "patterns": ["\\d+\\s*stars?", "\\d+\\.\\d+\\s*/\\s*5", "\\d+\\s+reviews?"],
+                    "selectors": ["[class*='review']", "[class*='testimonial']", "[class*='rating']"],
+                    "keywords": ["reviews", "testimonials", "customers say", "rated"]
+                }
+            },
+            "videos": {
+                "label": "Videos",
+                "severity": "low",
+                "weight": 5,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["video", "iframe[src*='youtube']", "iframe[src*='vimeo']"],
+                    "keywords": []
+                }
+            },
+            "bbb_accredited": {
+                "label": "BBB Accredited",
+                "severity": "low",
+                "weight": 5,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["img[src*='bbb']", "a[href*='bbb.org']"],
+                    "keywords": ["bbb", "better business bureau"]
+                }
+            }
+        },
+        "ecommerce_contact_page": {
+            "phone_number": {
+                "label": "Phone Number",
+                "severity": "critical",
+                "weight": 20,
+                "detection": {
+                    "patterns": ["\\(\\d{3}\\)\\s*\\d{3}[-.]?\\d{4}", "\\d{3}[-.]\\d{3}[-.]\\d{4}"],
+                    "selectors": ["a[href^='tel:']", "[class*='phone']"],
+                    "keywords": ["phone", "call", "customer service"]
+                }
+            },
+            "email": {
+                "label": "Email Address",
+                "severity": "urgent",
+                "weight": 15,
+                "detection": {
+                    "patterns": ["[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"],
+                    "selectors": ["a[href^='mailto:']"],
+                    "keywords": ["email", "support"]
+                }
+            },
+            "physical_address": {
+                "label": "Physical Address",
+                "severity": "urgent",
+                "weight": 15,
+                "detection": {
+                    "patterns": ["\\d{1,5}\\s+(?:[NSEW]\\.?\\s+)?[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*\\s+(?:Street|Avenue|Road|Boulevard|Drive|Lane|Way|Court|Place|Circle|Highway|Parkway)(?:\\s*,|\\s+(?:Suite|Ste|Apt|Unit|#)|\\s*$)", "\\d{1,5}\\s+(?:[NSEW]\\.?\\s+)?[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*\\s+(?:St|Ave|Rd|Blvd|Dr|Ln|Ct|Pl|Cir|Hwy|Pkwy)\\.(?:\\s*,|\\s+(?:Suite|Ste|Apt|Unit|#)|\\s|$)", "[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*,\\s*[A-Z]{2}\\s+\\d{5}(?:-\\d{4})?"],
+                    "selectors": ["[itemtype*='PostalAddress']", "[itemprop='streetAddress']", "address", "[class*='address']"],
+                    "keywords": ["address", "location", "headquarters"]
+                }
+            },
+            "contact_form": {
+                "label": "Contact Form",
+                "severity": "urgent",
+                "weight": 15,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["form[class*='contact']", "form[id*='contact']", "form", ".wpcf7", ".contact-form"],
+                    "keywords": ["send message", "submit", "get in touch"]
+                }
+            },
+            "live_chat": {
+                "label": "Live Chat",
+                "severity": "moderate",
+                "weight": 10,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["[class*='chat']", "[id*='chat']", "[class*='livechat']", "[class*='intercom']", "[class*='zendesk']", "[class*='drift']"],
+                    "keywords": ["live chat", "chat with us", "chat now", "chat support"]
+                }
+            },
+            "business_hours": {
+                "label": "Business Hours",
+                "severity": "moderate",
+                "weight": 10,
+                "detection": {
+                    "patterns": ["(mon|tue|wed|thu|fri|sat|sun)[a-z]*\\s*[-:]\\s*\\d+", "\\d+\\s*(am|pm)\\s*[-to]+\\s*\\d+\\s*(am|pm)"],
+                    "selectors": ["[class*='hours']", "[class*='schedule']"],
+                    "keywords": ["business hours", "hours of operation", "support hours", "customer service hours"]
+                }
+            },
+            "social_media_links": {
+                "label": "Social Media Links",
+                "severity": "low",
+                "weight": 5,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["a[href*='facebook.com']", "a[href*='twitter.com']", "a[href*='instagram.com']", "a[href*='linkedin.com']", "[class*='social']"],
+                    "keywords": ["follow us", "connect with us"]
+                }
+            }
+        },
+        "ecommerce_product_page": {
+            "product_price": {
+                "label": "Product Price",
+                "severity": "critical",
+                "weight": 20,
+                "detection": {
+                    "patterns": ["\\$\\d+(?:\\.\\d{2})?", "USD\\s*\\d+", "\\d+\\.\\d{2}\\s*(?:USD|\\$)"],
+                    "selectors": ["[class*='price']", "[itemprop='price']", "[class*='amount']", ".product-price", ".sale-price"],
+                    "keywords": ["price", "cost", "now only", "regular price", "sale price"]
+                }
+            },
+            "add_to_cart": {
+                "label": "Add to Cart Button",
+                "severity": "critical",
+                "weight": 20,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["button[class*='add-to-cart']", "[class*='add-to-cart']", "button[class*='cart']", "input[value*='Add to Cart']", "[class*='buy-button']"],
+                    "keywords": ["add to cart", "add to bag", "add to basket", "buy now", "purchase"]
+                }
+            },
+            "product_images": {
+                "label": "Product Images",
+                "severity": "critical",
+                "weight": 15,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["[class*='product-image']", "[class*='gallery']", "[itemprop='image']", ".product-photo", "[class*='product-gallery']"],
+                    "keywords": []
+                }
+            },
+            "product_description": {
+                "label": "Product Description",
+                "severity": "urgent",
+                "weight": 15,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["[class*='product-description']", "[itemprop='description']", "[class*='description']", ".product-details"],
+                    "keywords": ["description", "details", "about this product", "product details"]
+                }
+            },
+            "product_reviews": {
+                "label": "Product Reviews",
+                "severity": "urgent",
+                "weight": 10,
+                "detection": {
+                    "patterns": ["\\d+\\s*(?:reviews?|ratings?)", "\\d+\\.\\d+\\s*/\\s*5"],
+                    "selectors": ["[class*='review']", "[class*='rating']", "[itemprop='aggregateRating']", ".product-reviews", ".star-rating"],
+                    "keywords": ["reviews", "customer reviews", "ratings", "stars"]
+                }
+            },
+            "stock_status": {
+                "label": "Stock Status",
+                "severity": "urgent",
+                "weight": 10,
+                "detection": {
+                    "patterns": ["\\d+\\s*(?:in stock|left|available)", "(?:in|out of)\\s*stock"],
+                    "selectors": ["[class*='stock']", "[class*='availability']", "[itemprop='availability']"],
+                    "keywords": ["in stock", "out of stock", "available", "sold out", "limited stock", "only left"]
+                }
+            },
+            "shipping_info": {
+                "label": "Shipping Information",
+                "severity": "moderate",
+                "weight": 5,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["[class*='shipping']", "[class*='delivery']"],
+                    "keywords": ["free shipping", "ships in", "delivery", "shipping", "estimated delivery"]
+                }
+            },
+            "return_policy": {
+                "label": "Return Policy Info",
+                "severity": "moderate",
+                "weight": 5,
+                "detection": {
+                    "patterns": ["\\d+[-\\s]day\\s*return"],
+                    "selectors": ["[class*='return']", "[class*='refund']"],
+                    "keywords": ["return", "refund", "money back", "exchange", "returns accepted"]
+                }
+            }
+        },
+        "blog_content_article_page": {
+            "author_info": {
+                "label": "Author Information",
+                "severity": "critical",
+                "weight": 20,
+                "detection": {
+                    "patterns": ["(?:by|author|written by)\\s+[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)?"],
+                    "selectors": ["[class*='author']", "[itemprop='author']", "[rel='author']", ".byline", "[class*='byline']", ".post-author"],
+                    "keywords": ["written by", "by ", "author", "contributor", "staff writer"]
+                }
+            },
+            "publish_date": {
+                "label": "Publish Date",
+                "severity": "critical",
+                "weight": 20,
+                "detection": {
+                    "patterns": ["(?:published|posted)\\s*(?:on)?\\s*:?\\s*(?:January|February|March|April|May|June|July|August|September|October|November|December)\\s+\\d{1,2},?\\s+\\d{4}", "(?:January|February|March|April|May|June|July|August|September|October|November|December)\\s+\\d{1,2},?\\s+\\d{4}", "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\.?\\s+\\d{1,2},?\\s+\\d{4}", "\\d{1,2}[/\\-]\\d{1,2}[/\\-]\\d{4}", "\\d{4}[/\\-]\\d{1,2}[/\\-]\\d{1,2}"],
+                    "selectors": ["[itemprop='datePublished']", "time[datetime]", "[class*='publish-date']", "[class*='published']", "[class*='post-date']", "[class*='entry-date']", "[class*='article-date']", ".posted-on time", ".byline time", "[class*='date'] time"],
+                    "keywords": []
+                }
+            },
+            "last_updated": {
+                "label": "Last Updated Date",
+                "severity": "urgent",
+                "weight": 15,
+                "detection": {
+                    "patterns": ["(?:updated|modified|revised)[:\\s]+[A-Za-z]+\\s+\\d{1,2},?\\s+\\d{4}"],
+                    "selectors": ["[itemprop='dateModified']", "[class*='updated']", "[class*='modified']"],
+                    "keywords": ["updated", "last updated", "modified", "revised"]
+                }
+            },
+            "article_schema": {
+                "label": "Article Schema Markup",
+                "severity": "urgent",
+                "weight": 10,
+                "detection": {
+                    "patterns": ["\"@type\"\\s*:\\s*\"(?:Article|BlogPosting|NewsArticle)\""],
+                    "selectors": ["[itemtype*='Article']", "[itemtype*='BlogPosting']", "[itemtype*='NewsArticle']"],
+                    "keywords": []
+                }
+            },
+            "featured_image": {
+                "label": "Featured Image",
+                "severity": "urgent",
+                "weight": 10,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["[class*='featured-image']", "[class*='post-thumbnail']", "[class*='hero-image']", "article img", ".entry-image", "[itemprop='image']"],
+                    "keywords": []
+                }
+            },
+            "table_of_contents": {
+                "label": "Table of Contents",
+                "severity": "moderate",
+                "weight": 5,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["[class*='toc']", "[class*='table-of-contents']", "[id*='toc']", ".ez-toc", "#ez-toc-container"],
+                    "keywords": ["table of contents", "in this article", "contents", "jump to"]
+                }
+            },
+            "headings_structure": {
+                "label": "Proper Heading Structure",
+                "severity": "urgent",
+                "weight": 10,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["article h2", ".entry-content h2", ".post-content h2", "[class*='article'] h2"],
+                    "keywords": []
+                }
+            },
+            "internal_links": {
+                "label": "Internal Links",
+                "severity": "moderate",
+                "weight": 5,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["article a[href^='/']", ".entry-content a", ".post-content a"],
+                    "keywords": ["read more", "related", "see also", "learn more"]
+                }
+            },
+            "external_sources": {
+                "label": "External Sources/Citations",
+                "severity": "moderate",
+                "weight": 5,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["a[rel*='nofollow']", "a[target='_blank']", "[class*='source']", "[class*='citation']", "cite"],
+                    "keywords": ["source", "according to", "study", "research", "reference"]
+                }
+            },
+            "social_sharing": {
+                "label": "Social Sharing Buttons",
+                "severity": "low",
+                "weight": 5,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["[class*='share']", "[class*='social-share']", "[class*='sharing']", ".addtoany", ".sharethis"],
+                    "keywords": ["share", "tweet", "share this"]
+                }
+            },
+            "comments_section": {
+                "label": "Comments Section",
+                "severity": "low",
+                "weight": 5,
+                "detection": {
+                    "patterns": [],
+                    "selectors": ["[class*='comment']", "[id*='comment']", "#disqus_thread", ".fb-comments"],
+                    "keywords": ["comments", "leave a comment", "join the discussion", "respond"]
+                }
+            }
+        }
+    },
+    "severity_levels": {
+        "critical": { "label": "Critical", "color": "#dc2626", "points_deduction": 25 },
+        "urgent": { "label": "Urgent", "color": "#ea580c", "points_deduction": 15 },
+        "moderate": { "label": "Moderate", "color": "#3b82f6", "points_deduction": 10 },
+        "low": { "label": "Low", "color": "#eab308", "points_deduction": 5 }
+    },
+    "page_detection_patterns": {
+        "about_us": {
+            "url_patterns": ["/about", "/about-us", "/about-me", "/who-we-are", "/our-story", "/company", "/our-team", "/our-company"],
+            "link_text_patterns": ["^about(\\s+us)?$", "^who\\s+we\\s+are$", "^our\\s+story$", "^our\\s+team$", "^about\\s+the\\s+company$", "^company$"]
+        },
+        "contact_us": {
+            "url_patterns": ["/contact", "/contact-us", "/get-in-touch", "/reach-us", "/connect", "/locations"],
+            "link_text_patterns": ["^contact(\\s+us)?$", "^get\\s+in\\s+touch$", "^reach\\s+us$", "^connect$"]
+        },
+        "terms_of_service": {
+            "url_patterns": ["/terms", "/tos", "/terms-of-service", "/terms-of-use", "/terms-and-conditions", "/legal/terms"],
+            "link_text_patterns": ["^terms", "^tos$", "^terms\\s*(of|and)\\s*(service|use|conditions)$", "^legal$"]
+        },
+        "privacy_policy": {
+            "url_patterns": ["/privacy", "/privacy-policy", "/data-protection", "/legal/privacy"],
+            "link_text_patterns": ["^privacy", "^privacy\\s+policy$", "^data\\s+protection$"]
+        },
+        "cookie_policy": {
+            "url_patterns": ["/cookie", "/cookies", "/cookie-policy", "/legal/cookies"],
+            "link_text_patterns": ["^cookie", "^cookies\\s+policy$"]
+        },
+        "shipping_policy": {
+            "url_patterns": ["/shipping", "/shipping-policy", "/delivery", "/delivery-info", "/shipping-info", "/shipping-and-delivery"],
+            "link_text_patterns": ["^shipping", "^delivery", "^shipping\\s+(policy|info|information)$"]
+        },
+        "refund_policy": {
+            "url_patterns": ["/refund", "/returns", "/return-policy", "/refund-policy", "/refunds-and-returns", "/exchanges"],
+            "link_text_patterns": ["^refund", "^return", "^returns?\\s*(policy)?$", "^refund\\s+policy$", "^exchanges?$"]
+        },
+        "editorial_policy": {
+            "url_patterns": ["/editorial", "/review-policy", "/editorial-policy", "/how-we-review", "/editorial-guidelines", "/review-process"],
+            "link_text_patterns": ["^editorial", "^review\\s+policy$", "^how\\s+we\\s+review$", "^editorial\\s+guidelines$"]
+        },
+        "services": {
+            "url_patterns": ["/services", "/our-services", "/what-we-do", "/solutions", "/offerings"],
+            "link_text_patterns": ["^services?$", "^our\\s+services$", "^what\\s+we\\s+do$", "^solutions?$"]
+        },
+        "portfolio": {
+            "url_patterns": ["/portfolio", "/our-work", "/projects", "/gallery", "/case-studies", "/work", "/completed-projects"],
+            "link_text_patterns": ["^portfolio$", "^our\\s+work$", "^projects?$", "^gallery$", "^case\\s+studies$", "^work$"]
+        }
+    },
+    "scoring_weights": {
+        "wordCount": {
+            "label": "Word Count",
+            "weight": 10,
+            "thresholds": {
+                "excellent": 2000,
+                "good": 1000,
+                "average": 500,
+                "poor": 300
+            },
+            "description": "Longer, comprehensive articles tend to be more helpful"
+        },
+        "headings": {
+            "label": "Heading Structure",
+            "weight": 10,
+            "thresholds": {
+                "excellent": 6,
+                "good": 4,
+                "average": 2,
+                "poor": 1
+            },
+            "description": "Well-structured articles with clear headings are easier to navigate"
+        },
+        "images": {
+            "label": "Images",
+            "weight": 10,
+            "thresholds": {
+                "excellent": 5,
+                "good": 3,
+                "average": 1,
+                "poor": 0
+            },
+            "description": "Visual aids help explain complex topics"
+        },
+        "videos": {
+            "label": "Videos",
+            "weight": 10,
+            "thresholds": {
+                "excellent": 2,
+                "good": 1,
+                "average": 0,
+                "poor": 0
+            },
+            "description": "Video content adds significant value for tutorials and explanations"
+        },
+        "tables": {
+            "label": "Comparison Tables",
+            "weight": 8,
+            "thresholds": {
+                "hasTable": true
+            },
+            "description": "Tables help organize and compare information"
+        },
+        "lists": {
+            "label": "Lists (Bullet\/Numbered)",
+            "weight": 5,
+            "thresholds": {
+                "hasList": true
+            },
+            "description": "Lists make content scannable and actionable"
+        },
+        "citations": {
+            "label": "Citations\/References",
+            "weight": 10,
+            "thresholds": {
+                "hasCitation": true
+            },
+            "description": "Citations indicate research-backed, trustworthy content"
+        },
+        "externalLinks": {
+            "label": "External Links",
+            "weight": 5,
+            "thresholds": {
+                "excellent": 5,
+                "good": 3,
+                "average": 1,
+                "poor": 0
+            },
+            "description": "Links to authoritative sources add credibility"
+        },
+        "authorInfo": {
+            "label": "Author Information",
+            "weight": 7,
+            "thresholds": {
+                "hasAuthor": true
+            },
+            "description": "Clear authorship indicates accountability"
+        },
+        "paragraphStructure": {
+            "label": "Paragraph Structure",
+            "weight": 5,
+            "thresholds": {
+                "excellent": 80,
+                "good": 50,
+                "average": 30,
+                "poor": 20
+            },
+            "description": "Well-sized paragraphs (avg words) improve readability"
+        },
+        "readingLevel": {
+            "label": "Reading Level",
+            "weight": 5,
+            "thresholds": {
+                "excellent": 70,
+                "good": 60,
+                "average": 50,
+                "poor": 30
+            },
+            "description": "Flesch Reading Ease score (60-70 is ideal for general audience)"
+        },
+        "sentenceVariety": {
+            "label": "Sentence Variety",
+            "weight": 5,
+            "thresholds": {
+                "excellent": 40,
+                "good": 25,
+                "average": 15,
+                "poor": 5
+            },
+            "description": "Varied sentence lengths indicate better writing quality"
+        },
+        "tableOfContents": {
+            "label": "Table of Contents",
+            "weight": 5,
+            "thresholds": {
+                "hasTOC": true
+            },
+            "description": "TOC helps navigation in longer articles"
+        },
+        "faqSection": {
+            "label": "FAQ Section",
+            "weight": 5,
+            "thresholds": {
+                "hasFAQ": true
+            },
+            "description": "FAQs address common reader questions"
+        }
+    },
+    "trust_weights": {
+        "https": {
+            "label": "HTTPS Security",
+            "weight": 10,
+            "thresholds": {
+                "isHTTPS": true
+            },
+            "description": "Secure connection indicates professional site"
+        },
+        "schemaMarkup": {
+            "label": "Schema Markup",
+            "weight": 10,
+            "thresholds": {
+                "excellent": 4,
+                "good": 2,
+                "average": 1,
+                "poor": 0
+            },
+            "description": "Structured data shows SEO professionalism"
+        },
+        "authorBio": {
+            "label": "Author Bio\/Details",
+            "weight": 15,
+            "thresholds": {
+                "excellent": 4,
+                "good": 3,
+                "average": 2,
+                "poor": 1
+            },
+            "description": "Detailed author info with bio, image, and credentials"
+        },
+        "contactInfo": {
+            "label": "Contact Information",
+            "weight": 10,
+            "thresholds": {
+                "excellent": 3,
+                "good": 2,
+                "average": 1,
+                "poor": 0
+            },
+            "description": "Email, phone, or contact page availability"
+        },
+        "authoritativeLinks": {
+            "label": "Authoritative Sources",
+            "weight": 15,
+            "thresholds": {
+                "excellent": 5,
+                "good": 3,
+                "average": 1,
+                "poor": 0
+            },
+            "description": "Links to .edu, .gov, research papers"
+        },
+        "socialProof": {
+            "label": "Social Proof",
+            "weight": 10,
+            "thresholds": {
+                "excellent": 3,
+                "good": 2,
+                "average": 1,
+                "poor": 0
+            },
+            "description": "Comments section, share buttons, social links"
+        },
+        "aboutPage": {
+            "label": "About Us Page",
+            "weight": 3,
+            "thresholds": {
+                "hasAbout": true
+            },
+            "description": "About page shows transparency and company\/author background"
+        },
+        "termsPage": {
+            "label": "Terms & Conditions",
+            "weight": 2,
+            "thresholds": {
+                "hasTerms": true
+            },
+            "description": "Terms of service\/use indicate legitimate business"
+        },
+        "privacyPolicy": {
+            "label": "Privacy Policy",
+            "weight": 3,
+            "thresholds": {
+                "hasPrivacy": true
+            },
+            "description": "Privacy policy shows data handling transparency"
+        },
+        "cookiesPolicy": {
+            "label": "Cookies Policy",
+            "weight": 2,
+            "thresholds": {
+                "hasCookies": true
+            },
+            "description": "Cookie policy shows GDPR\/legal compliance"
+        },
+        "contactPage": {
+            "label": "Contact Page",
+            "weight": 5,
+            "thresholds": {
+                "hasContact": true
+            },
+            "description": "Contact page allows readers to reach the site owners"
+        },
+        "lastUpdated": {
+            "label": "Last Updated Date",
+            "weight": 10,
+            "thresholds": {
+                "hasDate": true
+            },
+            "description": "Shows content is maintained"
+        },
+        "publishDate": {
+            "label": "Visible Publish Date",
+            "weight": 8,
+            "thresholds": {
+                "visible": 8,
+                "schema": 3
+            },
+            "description": "Visible date helps readers assess content freshness (schema-only gets partial credit)"
+        },
+        "adDensity": {
+            "label": "Low Ad Density",
+            "weight": 10,
+            "thresholds": {
+                "low": true
+            },
+            "description": "Fewer ads = better user experience"
+        }
+    },
+    "trust_penalties": {
+        "excessiveAds": {
+            "label": "Excessive Ads Penalty",
+            "enabled": true,
+            "penalty": 20,
+            "description": "Heavy ad density suggests monetization over quality"
+        },
+        "noHTTPS": {
+            "label": "No HTTPS Penalty",
+            "enabled": true,
+            "penalty": 15,
+            "description": "Insecure sites are less trustworthy"
+        },
+        "noAuthor": {
+            "label": "Anonymous Content Penalty",
+            "enabled": true,
+            "penalty": 15,
+            "description": "No author attribution reduces accountability"
+        },
+        "keywordStuffing": {
+            "label": "Keyword Stuffing Penalty",
+            "enabled": true,
+            "penalty": 20,
+            "description": "Over-optimized content suggests SEO focus over quality"
+        },
+        "noContact": {
+            "label": "No Contact Info Penalty",
+            "enabled": true,
+            "penalty": 10,
+            "description": "No way to contact the site owners"
+        },
+        "noAffiliateDisclosure": {
+            "label": "Missing Affiliate Disclosure",
+            "enabled": true,
+            "penalty": 20,
+            "description": "Page has affiliate links but no disclosure (FTC violation)"
+        },
+        "lateAffiliateDisclosure": {
+            "label": "Late Affiliate Disclosure",
+            "enabled": true,
+            "penalty": 10,
+            "description": "Affiliate disclosure appears after content instead of before"
+        }
+    },
+    "red_flags": {
+        "thinContent": {
+            "label": "Thin Content Penalty",
+            "enabled": true,
+            "threshold": 300,
+            "penalty": 20,
+            "description": "Deduct points for articles under this word count"
+        },
+        "noAuthor": {
+            "label": "No Author Penalty",
+            "enabled": true,
+            "penalty": 10,
+            "description": "Deduct points when no author is identified"
+        },
+        "noCitations": {
+            "label": "No Citations Penalty",
+            "enabled": true,
+            "penalty": 10,
+            "description": "Deduct points when no citations\/references found"
+        },
+        "noImages": {
+            "label": "No Images Penalty",
+            "enabled": true,
+            "penalty": 5,
+            "description": "Deduct points when no images are present"
+        },
+        "poorStructure": {
+            "label": "Poor Structure Penalty",
+            "enabled": true,
+            "threshold": 2,
+            "penalty": 10,
+            "description": "Deduct points when fewer than threshold headings"
+        }
+    },
+    "ai_analysis": {
+        "enabled": false,
+        "weight": 40,
+        "description": "How much weight to give AI analysis vs metrics-based scoring (0-100)"
+    },
+    "display_options": {
+        "show_penalties": {
+            "enabled": true,
+            "label": "Show Penalties on Results",
+            "description": "Display applied penalties in the analysis results"
+        },
+        "show_score_breakdown": {
+            "enabled": true,
+            "label": "Show Score Breakdown",
+            "description": "Display detailed breakdown of how scores are calculated"
+        }
+    },
+    "admin_password": "admin123"
+}
